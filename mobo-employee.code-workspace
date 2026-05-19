@@ -1,0 +1,14 @@
+{
+	"folders": [
+		{
+			"path": "../mobo-employee"
+		},
+		{
+			"path": "../../StudioProjects/mobo_inventory-main"
+		},
+		{
+			"path": "."
+		}
+	],
+	"settings": {}
+}

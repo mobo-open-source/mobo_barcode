@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- URL schemes for url_launcher -->
+	<key>LSApplicationQueriesSchemes</key>
+	<array>
+		<string>mailto</string>
+		<string>https</string>
+		<string>http</string>
+		<string>tel</string>
+	</array>
+
+	<!-- ── Privacy Permission Usage Descriptions ── -->
+
+	<!-- Camera: mobile_scanner (barcode scanning) + image_picker + flutter_inappwebview -->
+	<key>NSCameraUsageDescription</key>
+	<string>mobo Barcode uses your camera to scan barcodes and capture photos.</string>
+
+	<!-- Photo Library Read: image_picker + file_picker -->
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>mobo Barcode needs access to your photo library to select images.</string>
+
+	<!-- Photo Library Add (save photos): image_picker -->
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>mobo Barcode needs permission to save photos to your library.</string>
+
+	<!-- Microphone: image_picker (video recording) + audioplayers + flutter_inappwebview -->
+	<key>NSMicrophoneUsageDescription</key>
+	<string>mobo Barcode uses your microphone for video recording and audio features.</string>
+
+	<!-- Face ID / Biometrics: local_auth -->
+	<key>NSFaceIDUsageDescription</key>
+	<string>mobo Barcode uses Face ID to securely authenticate your identity.</string>
+
+	<!-- Local Network: connectivity_plus (iOS 14+ local network detection) -->
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>mobo Barcode checks your local network to monitor connectivity status.</string>
+
+	<!-- ── Core Bundle Settings ── -->
+	<key>CADisableMinimumFrameDurationOnPhone</key>
+	<true/>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>$(DEVELOPMENT_LANGUAGE)</string>
+	<key>CFBundleDisplayName</key>
+	<string>mobo Barcode</string>
+	<key>CFBundleExecutable</key>
+	<string>$(EXECUTABLE_NAME)</string>
+	<key>CFBundleIdentifier</key>
+	<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+	<key>CFBundleInfoDictionaryVersion</key>
+	<string>6.0</string>
+	<key>CFBundleName</key>
+	<string>mobo Barcode</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleShortVersionString</key>
+	<string>$(FLUTTER_BUILD_NAME)</string>
+	<key>CFBundleSignature</key>
+	<string>????</string>
+	<key>CFBundleVersion</key>
+	<string>$(FLUTTER_BUILD_NUMBER)</string>
+	<key>LSRequiresIPhoneOS</key>
+	<true/>
+
+	<!-- ── Scene Configuration ── -->
+	<key>UIApplicationSceneManifest</key>
+	<dict>
+		<key>UIApplicationSupportsMultipleScenes</key>
+		<false/>
+		<key>UISceneConfigurations</key>
+		<dict>
+			<key>UIWindowSceneSessionRoleApplication</key>
+			<array>
+				<dict>
+					<key>UISceneClassName</key>
+					<string>UIWindowScene</string>
+					<key>UISceneConfigurationName</key>
+					<string>flutter</string>
+					<key>UISceneDelegateClassName</key>
+					<string>$(PRODUCT_MODULE_NAME).SceneDelegate</string>
+					<key>UISceneStoryboardFile</key>
+					<string>Main</string>
+				</dict>
+			</array>
+		</dict>
+	</dict>
+	<key>UIApplicationSupportsIndirectInputEvents</key>
+	<true/>
+	<key>UILaunchStoryboardName</key>
+	<string>LaunchScreen</string>
+	<key>UIMainStoryboardFile</key>
+	<string>Main</string>
+	<key>UISupportedInterfaceOrientations</key>
+	<array>
+		<string>UIInterfaceOrientationPortrait</string>
+		<string>UIInterfaceOrientationLandscapeLeft</string>
+		<string>UIInterfaceOrientationLandscapeRight</string>
+	</array>
+	<key>UISupportedInterfaceOrientations~ipad</key>
+	<array>
+		<string>UIInterfaceOrientationPortrait</string>
+		<string>UIInterfaceOrientationPortraitUpsideDown</string>
+		<string>UIInterfaceOrientationLandscapeLeft</string>
+		<string>UIInterfaceOrientationLandscapeRight</string>
+	</array>
+</dict>
+</plist>

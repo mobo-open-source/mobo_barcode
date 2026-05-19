@@ -1,0 +1,14 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(dart analyze *)",
+      "Bash(dart pub *)",
+      "Bash(flutter analyze *)",
+      "Bash(python3 /tmp/clean_dart_comments.py lib/)",
+      "Bash(python3)"
+    ],
+    "additionalDirectories": [
+      "/tmp"
+    ]
+  }
+}
