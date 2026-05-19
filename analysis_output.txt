@@ -1,0 +1,555 @@
+Analyzing mobo-barcode...                                       
+
+warning • Unused import: 'dart:developer' • lib/app/app_entry.dart:1:8 • unused_import
+warning • Unused import: '../features/review/services/review_service.dart' • lib/app/app_entry.dart:5:8 • unused_import
+  error • The body might complete normally, causing 'null' to be returned, but the return type, 'Widget', is a potentially non-nullable type • lib/app/app_entry.dart:114:36 • body_might_complete_normally
+  error • Expected to find ';' • lib/app/app_entry.dart:166:11 • expected_token
+  error • Expected to find ')' • lib/app/app_entry.dart:167:11 • expected_token
+  error • Expected to find ';' • lib/app/app_entry.dart:177:7 • expected_token
+  error • Expected an identifier • lib/app/app_entry.dart:177:8 • missing_identifier
+  error • Unexpected text ';' • lib/app/app_entry.dart:177:8 • unexpected_token
+  error • Expected to find '}' • lib/app/app_entry.dart:178:5 • expected_token
+warning • Unused import: 'dart:developer' • lib/app/home_scaffold.dart:1:8 • unused_import
+   info • The import of 'package:flutter/foundation.dart' is unnecessary because all of the used elements are also provided by the import of 'package:flutter/material.dart' • lib/app/home_scaffold.dart:3:8 • unnecessary_import
+warning • Unused import: '../features/homescreen.dart' • lib/app/home_scaffold.dart:14:8 • unused_import
+warning • Unused import: '../shared/widgets/connection_status_banner.dart' • lib/app/home_scaffold.dart:18:8 • unused_import
+warning • Unused import: '../core/providers/home_tab_provider.dart' • lib/app/home_scaffold.dart:30:8 • unused_import
+warning • Unused import: '../shared/widgets/empty_state.dart' • lib/app/home_scaffold.dart:32:8 • unused_import
+warning • The value of the field '_isLoadingSession' isn't used • lib/app/home_scaffold.dart:44:8 • unused_field
+   info • Empty catch block • lib/app/home_scaffold.dart:110:17 • empty_catches
+   info • Don't use 'BuildContext's across async gaps • lib/app/home_scaffold.dart:294:21 • use_build_context_synchronously
+   info • Parameters ''message', 'code', and 'cause'' could be super parameters • lib/core/exceptions/app_exceptions.dart:12:3 • use_super_parameters
+   info • Parameters ''message', 'code', and 'cause'' could be super parameters • lib/core/exceptions/app_exceptions.dart:17:3 • use_super_parameters
+   info • Parameters ''message', 'code', and 'cause'' could be super parameters • lib/core/exceptions/app_exceptions.dart:22:3 • use_super_parameters
+   info • Parameters ''message', 'code', and 'cause'' could be super parameters • lib/core/exceptions/app_exceptions.dart:27:3 • use_super_parameters
+   info • Parameters ''message', 'code', and 'cause'' could be super parameters • lib/core/exceptions/app_exceptions.dart:32:3 • use_super_parameters
+warning • Unused import: 'package:flutter/foundation.dart' • lib/core/exceptions/odoo_error_mapper.dart:1:8 • unused_import
+warning • Unused import: 'dart:developer' • lib/core/models/appsession.dart:1:8 • unused_import
+warning • This function has a nullable return type of 'FutureOr<AppSessionData?>', but ends without returning a value • lib/core/models/appsession.dart:105:34 • body_might_complete_normally_nullable
+   info • Empty catch block • lib/core/models/appsession.dart:186:14 • empty_catches
+warning • Unused import: '../../../main.dart' • lib/core/providers/logout_view_model.dart:4:8 • unused_import
+   info • 'WillPopScope' is deprecated and shouldn't be used. Use PopScope instead. The Android predictive back feature will not work with WillPopScope. This feature was deprecated after v3.12.0-1.0.pre • lib/core/providers/logout_view_model.dart:100:16 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/core/providers/logout_view_model.dart:113:68 • deprecated_member_use
+   info • Don't use 'BuildContext's across async gaps • lib/core/providers/logout_view_model.dart:162:11 • use_build_context_synchronously
+   info • The import of 'package:flutter/material.dart' is unnecessary because all of the used elements are also provided by the import of 'package:flutter/cupertino.dart' • lib/core/routing/page_transition.dart:3:8 • unnecessary_import
+warning • Unused import: 'package:flutter/foundation.dart' • lib/core/services/audio_feedback_service.dart:2:8 • unused_import
+warning • Unused import: 'dart:developer' • lib/core/services/biometric_context_service.dart:1:8 • unused_import
+warning • Unused import: 'dart:developer' • lib/core/services/biometric_service.dart:1:8 • unused_import
+warning • The exception variable 'e' isn't used, so the 'catch' clause can be removed • lib/core/services/biometric_service.dart:37:35 • unused_catch_clause
+   info • Empty catch block • lib/core/services/biometric_service.dart:178:17 • empty_catches
+warning • Unused import: 'package:flutter/foundation.dart' • lib/core/services/module_validation_service.dart:1:8 • unused_import
+   info • Empty catch block • lib/core/services/module_validation_service.dart:134:17 • empty_catches
+warning • The declaration '_cacheStatus' isn't referenced • lib/core/services/module_validation_service.dart:140:16 • unused_element
+   info • Empty catch block • lib/core/services/module_validation_service.dart:155:17 • empty_catches
+   info • Empty catch block • lib/core/services/module_validation_service.dart:165:17 • empty_catches
+warning • Unused import: 'package:flutter/foundation.dart' • lib/core/services/odoo_metadata_service.dart:1:8 • unused_import
+warning • Unused import: 'dart:developer' • lib/core/services/odoo_session_manager.dart:3:8 • unused_import
+warning • Unused import: 'package:flutter/foundation.dart' • lib/core/services/odoo_session_manager.dart:5:8 • unused_import
+   info • Empty catch block • lib/core/services/odoo_session_manager.dart:84:21 • empty_catches
+   info • Use 'rethrow' to rethrow a caught exception • lib/core/services/odoo_session_manager.dart:476:11 • use_rethrow_when_possible
+   info • Use 'rethrow' to rethrow a caught exception • lib/core/services/odoo_session_manager.dart:485:9 • use_rethrow_when_possible
+warning • The exception variable 'e' isn't used, so the 'catch' clause can be removed • lib/core/services/odoo_session_manager.dart:552:39 • unused_catch_clause
+warning • The exception variable 'e' isn't used, so the 'catch' clause can be removed • lib/core/services/odoo_session_manager.dart:554:46 • unused_catch_clause
+   info • The 'if' statement could be replaced by a null-aware assignment • lib/core/services/odoo_session_manager.dart:583:9 • prefer_conditional_assignment
+warning • The exception variable 'e' isn't used, so the 'catch' clause can be removed • lib/core/services/odoo_session_manager.dart:650:37 • unused_catch_clause
+warning • The exception variable 'e' isn't used, so the 'catch' clause can be removed • lib/core/services/odoo_session_manager.dart:654:44 • unused_catch_clause
+   info • Angle brackets will be interpreted as HTML • lib/core/services/odoo_session_manager.dart:764:41 • unintended_html_in_doc_comment
+warning • Dead code • lib/core/services/odoo_session_manager.dart:957:45 • dead_code
+warning • The left operand can't be null, so the right operand is never executed • lib/core/services/odoo_session_manager.dart:957:48 • dead_null_aware_expression
+warning • Unused import: 'package:flutter/foundation.dart' • lib/core/services/reset_password_service.dart:3:8 • unused_import
+warning • The value of the local variable 'getResponse' isn't used • lib/core/services/reset_password_service.dart:39:22 • unused_local_variable
+warning • The value of the local variable 'testUrl' isn't used • lib/core/services/reset_password_service.dart:47:15 • unused_local_variable
+   info • Empty catch block • lib/core/services/reset_password_service.dart:253:23 • empty_catches
+warning • The declaration '_extractTokenValue' isn't referenced • lib/core/services/reset_password_service.dart:504:18 • unused_element
+warning • The value of the local variable 'location' isn't used • lib/core/services/reset_password_service.dart:718:15 • unused_local_variable
+   info • Uses 'await' on an instance of 'Future<void> Function(BuildContext, String, String)', which is not a subtype of 'Future' • lib/core/services/runtime_permission_service.dart:51:9 • await_only_futures
+  error • Expected to find ';' • lib/core/services/runtime_permission_service.dart:51:15 • expected_token
+   info • 'encryptedSharedPreferences' is deprecated and shouldn't be used. EncryptedSharedPreferences is deprecated and will be removed in v11. The Jetpack Security library is deprecated by Google. Your data will be automatically migrated to custom ciphers on first access. Remove this parameter - it will be ignored • lib/core/services/secure_storage_service.dart:10:30 • deprecated_member_use
+warning • The stack trace variable 'stackTrace' isn't used and can be removed • lib/core/services/session_service.dart:81:17 • unused_catch_stack
+   info • Empty catch block • lib/core/services/session_service.dart:81:29 • empty_catches
+warning • The operand can't be 'null', so the condition is always 'true' • lib/core/services/session_service.dart:186:46 • unnecessary_null_comparison
+   info • Empty catch block • lib/core/services/session_service.dart:209:19 • empty_catches
+   info • Empty catch block • lib/core/services/session_service.dart:286:17 • empty_catches
+warning • The value of the local variable 'accountData' isn't used • lib/core/services/session_service.dart:348:11 • unused_local_variable
+   info • Empty catch block • lib/core/services/session_service.dart:392:17 • empty_catches
+   info • Empty catch block • lib/core/services/session_service.dart:401:17 • empty_catches
+warning • The value of the local variable 'migratedCount' isn't used • lib/core/services/session_service.dart:416:11 • unused_local_variable
+   info • Empty catch block • lib/core/services/session_service.dart:433:17 • empty_catches
+   info • Dangling library doc comment • lib/features/company/examples/company_filtered_screen_example.dart:38:1 • dangling_library_doc_comments
+   info • Empty catch block • lib/features/company/mixins/company_aware_mixin.dart:26:17 • empty_catches
+warning • Unused import: 'dart:developer' • lib/features/company/providers/company_provider.dart:1:8 • unused_import
+warning • The operand can't be 'null', so the condition is always 'false' • lib/features/company/providers/company_provider.dart:72:45 • unnecessary_null_comparison
+warning • The '!' will have no effect because the receiver can't be null • lib/features/company/providers/company_provider.dart:198:53 • unnecessary_non_null_assertion
+warning • The '!' will have no effect because the receiver can't be null • lib/features/company/providers/company_provider.dart:205:53 • unnecessary_non_null_assertion
+warning • The operand can't be 'null', so the condition is always 'false' • lib/features/company/providers/company_provider.dart:260:45 • unnecessary_null_comparison
+warning • The '!' will have no effect because the receiver can't be null • lib/features/company/providers/company_provider.dart:282:51 • unnecessary_non_null_assertion
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/company/widgets/company_selector_widget.dart:47:30 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/company/widgets/company_selector_widget.dart:48:30 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/company/widgets/company_selector_widget.dart:86:30 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/company/widgets/company_selector_widget.dart:87:30 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/company/widgets/company_selector_widget.dart:131:32 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/company/widgets/company_selector_widget.dart:132:32 • deprecated_member_use
+   info • Don't use 'BuildContext's across async gaps • lib/features/company/widgets/company_selector_widget.dart:341:25 • use_build_context_synchronously
+   info • Don't use 'BuildContext's across async gaps • lib/features/company/widgets/company_selector_widget.dart:342:13 • use_build_context_synchronously
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/company/widgets/company_selector_widget.dart:387:35 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/company/widgets/company_selector_widget.dart:389:54 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/company/widgets/company_selector_widget.dart:426:41 • deprecated_member_use
+warning • The value of the local variable 'lName' isn't used • lib/features/count/model/inventory_item_model.dart:70:13 • unused_local_variable
+   info • The local variable '_toDouble' starts with an underscore • lib/features/count/model/inventory_item_model.dart:120:12 • no_leading_underscores_for_local_identifiers
+warning • The value of the local variable 'lName' isn't used • lib/features/count/model/inventory_item_model.dart:162:13 • unused_local_variable
+warning • Unused import: 'dart:developer' • lib/features/count/pages/count_inventory_page.dart:1:8 • unused_import
+   info • Don't use 'BuildContext's across async gaps • lib/features/count/pages/count_inventory_page.dart:138:11 • use_build_context_synchronously
+   info • Don't use 'BuildContext's across async gaps • lib/features/count/pages/count_inventory_page.dart:145:23 • use_build_context_synchronously
+   info • Don't use 'BuildContext's across async gaps • lib/features/count/pages/count_inventory_page.dart:146:36 • use_build_context_synchronously
+   info • Don't use 'BuildContext's across async gaps • lib/features/count/pages/count_inventory_page.dart:149:34 • use_build_context_synchronously
+   info • Don't use 'BuildContext's across async gaps • lib/features/count/pages/count_inventory_page.dart:155:32 • use_build_context_synchronously
+warning • The declaration '_showBarcodeScanner' isn't referenced • lib/features/count/pages/count_inventory_page.dart:159:8 • unused_element
+   info • The 'child' argument should be last in widget constructor invocations • lib/features/count/pages/count_inventory_page.dart:242:15 • sort_child_properties_last
+   info • Statements in an if should be enclosed in a block • lib/features/count/pages/count_inventory_page.dart:264:7 • curly_braces_in_flow_control_structures
+   info • Don't use 'BuildContext's across async gaps • lib/features/count/pages/count_inventory_page.dart:275:13 • use_build_context_synchronously
+   info • Don't use 'BuildContext's across async gaps • lib/features/count/pages/count_inventory_page.dart:290:36 • use_build_context_synchronously
+   info • Don't use 'BuildContext's across async gaps • lib/features/count/pages/count_inventory_page.dart:305:38 • use_build_context_synchronously
+   info • Don't use 'BuildContext's across async gaps • lib/features/count/pages/count_inventory_page.dart:317:13 • use_build_context_synchronously
+   info • Don't use 'BuildContext's across async gaps • lib/features/count/pages/count_inventory_page.dart:602:35 • use_build_context_synchronously
+   info • Unnecessary braces in a string interpolation • lib/features/count/pages/count_inventory_page.dart:603:58 • unnecessary_brace_in_string_interps
+   info • Don't use 'BuildContext's across async gaps • lib/features/count/pages/count_inventory_page.dart:606:55 • use_build_context_synchronously
+   info • Don't use 'BuildContext's across async gaps • lib/features/count/pages/count_inventory_page.dart:613:58 • use_build_context_synchronously
+warning • Unused import: 'dart:developer' • lib/features/count/providers/count_provider.dart:2:8 • unused_import
+   info • Statements in an if should be enclosed in a block • lib/features/count/providers/count_provider.dart:136:11 • curly_braces_in_flow_control_structures
+warning • The value of the local variable 'moveId' isn't used • lib/features/count/providers/count_provider.dart:1001:15 • unused_local_variable
+warning • The value of the local variable 'locationId' isn't used • lib/features/count/providers/count_provider.dart:1002:15 • unused_local_variable
+warning • The value of the local variable 'locationDestId' isn't used • lib/features/count/providers/count_provider.dart:1003:15 • unused_local_variable
+warning • The value of the local variable 'uoms' isn't used • lib/features/count/providers/count_provider.dart:1112:13 • unused_local_variable
+warning • The value of the local variable 'resp' isn't used • lib/features/count/providers/count_provider.dart:1161:17 • unused_local_variable
+   info • Statements in an if should be enclosed in a block • lib/features/count/providers/count_provider.dart:1192:13 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block • lib/features/count/providers/count_provider.dart:1198:13 • curly_braces_in_flow_control_structures
+warning • The value of the local variable 'itemToScan' isn't used • lib/features/count/providers/count_provider.dart:1418:26 • unused_local_variable
+warning • The value of the local variable 'moveId' isn't used • lib/features/count/providers/count_provider.dart:1562:17 • unused_local_variable
+warning • The value of the local variable 'locationId' isn't used • lib/features/count/providers/count_provider.dart:1563:17 • unused_local_variable
+warning • The value of the local variable 'locationDestId' isn't used • lib/features/count/providers/count_provider.dart:1564:17 • unused_local_variable
+warning • The value of the local variable 'resp' isn't used • lib/features/count/providers/count_provider.dart:1927:17 • unused_local_variable
+warning • The value of the local variable 'currentPickingId' isn't used • lib/features/count/providers/count_provider.dart:1944:14 • unused_local_variable
+warning • The value of the local variable 'itemToScan' isn't used • lib/features/count/providers/count_provider.dart:2029:26 • unused_local_variable
+warning • The value of the local variable 'batchBarcode' isn't used • lib/features/count/providers/count_provider.dart:2192:11 • unused_local_variable
+   info • Empty catch block • lib/features/count/providers/count_provider.dart:2203:19 • empty_catches
+   info • The variable name 'AddProduction' isn't a lowerCamelCase identifier • lib/features/count/providers/count_provider.dart:2270:10 • non_constant_identifier_names
+warning • Unused import: 'dart:developer' • lib/features/count/services/count_inventory_service.dart:1:8 • unused_import
+warning • Unused import: 'package:flutter/foundation.dart' • lib/features/count/services/count_inventory_service.dart:3:8 • unused_import
+warning • Unused import: '../../operations/models/manufacturingItem.dart' • lib/features/count/services/count_inventory_service.dart:7:8 • unused_import
+warning • The value of the local variable 'result' isn't used • lib/features/count/services/count_inventory_service.dart:93:13 • unused_local_variable
+   info • Use the null-aware marker '?' rather than a null check via an 'if' • lib/features/count/services/count_inventory_service.dart:249:11 • use_null_aware_elements
+warning • Unused import: 'dart:developer' • lib/features/count/widgets/add_inventory_bottom_sheet.dart:2:8 • unused_import
+   info • Don't use 'BuildContext's across async gaps • lib/features/count/widgets/add_inventory_bottom_sheet.dart:81:35 • use_build_context_synchronously
+   info • Don't use 'BuildContext's across async gaps • lib/features/count/widgets/add_inventory_bottom_sheet.dart:86:36 • use_build_context_synchronously
+   info • Use interpolation to compose strings and values • lib/features/count/widgets/add_inventory_bottom_sheet.dart:277:44 • prefer_interpolation_to_compose_strings
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/count/widgets/add_inventory_bottom_sheet.dart:427:40 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/count/widgets/add_inventory_bottom_sheet.dart:487:49 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/count/widgets/add_inventory_bottom_sheet.dart:490:51 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/count/widgets/add_inventory_bottom_sheet.dart:568:42 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/count/widgets/add_inventory_bottom_sheet.dart:621:48 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/count/widgets/add_inventory_bottom_sheet.dart:773:42 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/count/widgets/add_inventory_bottom_sheet.dart:814:53 • deprecated_member_use
+   info • Don't use 'BuildContext's across async gaps • lib/features/count/widgets/add_inventory_bottom_sheet.dart:897:51 • use_build_context_synchronously
+   info • Don't use 'BuildContext's across async gaps • lib/features/count/widgets/add_inventory_bottom_sheet.dart:899:39 • use_build_context_synchronously
+   info • Don't use 'BuildContext's across async gaps • lib/features/count/widgets/add_inventory_bottom_sheet.dart:932:41 • use_build_context_synchronously
+   info • Don't use 'BuildContext's across async gaps • lib/features/count/widgets/add_inventory_bottom_sheet.dart:936:41 • use_build_context_synchronously
+   info • Don't use 'BuildContext's across async gaps • lib/features/count/widgets/add_inventory_bottom_sheet.dart:955:53 • use_build_context_synchronously
+   info • Don't use 'BuildContext's across async gaps • lib/features/count/widgets/add_inventory_bottom_sheet.dart:957:41 • use_build_context_synchronously
+   info • Don't use 'BuildContext's across async gaps • lib/features/count/widgets/add_inventory_bottom_sheet.dart:966:49 • use_build_context_synchronously
+   info • Don't use 'BuildContext's across async gaps • lib/features/count/widgets/add_inventory_bottom_sheet.dart:968:37 • use_build_context_synchronously
+   info • Statements in an if should be enclosed in a block • lib/features/count/widgets/add_inventory_bottom_sheet.dart:975:35 • curly_braces_in_flow_control_structures
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/count/widgets/add_inventory_bottom_sheet.dart:1089:40 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/count/widgets/barcode_processing_overlay.dart:26:27 • deprecated_member_use
+warning • Unused import: 'dart:developer' • lib/features/count/widgets/count_inventory_list_widget.dart:1:8 • unused_import
+warning • Unused import: '../../../core/services/odoo_session_manager.dart' • lib/features/count/widgets/count_inventory_list_widget.dart:7:8 • unused_import
+   info • Don't use 'BuildContext's across async gaps • lib/features/count/widgets/count_inventory_list_widget.dart:55:46 • use_build_context_synchronously
+   info • Don't use 'BuildContext's across async gaps • lib/features/count/widgets/count_inventory_list_widget.dart:93:50 • use_build_context_synchronously
+   info • Don't use 'BuildContext's across async gaps • lib/features/count/widgets/count_inventory_list_widget.dart:99:49 • use_build_context_synchronously
+   info • Don't use 'BuildContext's across async gaps • lib/features/count/widgets/count_inventory_list_widget.dart:193:31 • use_build_context_synchronously
+   info • Don't use 'BuildContext's across async gaps • lib/features/count/widgets/count_inventory_list_widget.dart:214:31 • use_build_context_synchronously
+   info • Don't use 'BuildContext's across async gaps • lib/features/count/widgets/count_inventory_list_widget.dart:231:29 • use_build_context_synchronously
+   info • Don't use 'BuildContext's across async gaps • lib/features/count/widgets/count_inventory_list_widget.dart:245:27 • use_build_context_synchronously
+warning • Unused import: 'package:lottie/lottie.dart' • lib/features/count/widgets/empty_inventory_state.dart:3:8 • unused_import
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/count/widgets/inventory_item_widget.dart:161:53 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/count/widgets/qr_painter.dart:21:30 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/count/widgets/qr_painter.dart:112:30 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/count/widgets/qr_painter.dart:112:60 • deprecated_member_use
+   info • Unnecessary braces in a string interpolation • lib/features/example_field_delay/pages/example_field_delay_page.dart:61:39 • unnecessary_brace_in_string_interps
+   info • Unnecessary braces in a string interpolation • lib/features/example_field_delay/pages/example_field_delay_page.dart:61:48 • unnecessary_brace_in_string_interps
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/example_field_delay/pages/example_field_delay_page.dart:226:52 • deprecated_member_use
+   info • 'surfaceVariant' is deprecated and shouldn't be used. Use surfaceContainerHighest instead. This feature was deprecated after v3.18.0-0.1.pre • lib/features/example_field_delay/pages/example_field_delay_page.dart:236:42 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/example_field_delay/pages/example_field_delay_page.dart:236:57 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/example_field_delay/pages/example_field_delay_page.dart:288:69 • deprecated_member_use
+warning • Unused import: 'dart:developer' • lib/features/example_field_delay/providers/example_field_delay_provider.dart:1:8 • unused_import
+warning • Unused import: 'package:flutter/foundation.dart' • lib/features/example_field_delay/services/example_field_delay_service.dart:1:8 • unused_import
+warning • Unused import: 'dart:developer' • lib/features/login/pages/add_account_screen.dart:1:8 • unused_import
+warning • Unused import: 'package:flutter_svg/flutter_svg.dart' • lib/features/login/pages/app_lock_screen.dart:5:8 • unused_import
+warning • The value of the local variable 'isDark' isn't used • lib/features/login/pages/app_lock_screen.dart:94:11 • unused_local_variable
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/login/pages/app_lock_screen.dart:321:63 • deprecated_member_use
+warning • Unused import: 'dart:developer' • lib/features/login/pages/credentials_screen.dart:1:8 • unused_import
+warning • Unused import: 'package:odoo_rpc/odoo_rpc.dart' • lib/features/login/pages/credentials_screen.dart:7:8 • unused_import
+   info • Don't use 'BuildContext's across async gaps • lib/features/login/pages/credentials_screen.dart:138:24 • use_build_context_synchronously
+   info • Don't use 'BuildContext's across async gaps • lib/features/login/pages/credentials_screen.dart:139:26 • use_build_context_synchronously
+warning • The value of the local variable 'client' isn't used • lib/features/login/pages/credentials_screen.dart:247:13 • unused_local_variable
+warning • The value of the local variable 'allowed' isn't used • lib/features/login/pages/credentials_screen.dart:251:13 • unused_local_variable
+   info • Don't use 'BuildContext's across async gaps • lib/features/login/pages/credentials_screen.dart:307:11 • use_build_context_synchronously
+   info • The import of 'package:flutter/services.dart' is unnecessary because all of the used elements are also provided by the import of 'package:flutter/material.dart' • lib/features/login/pages/login_layout.dart:2:8 • unnecessary_import
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/login/pages/login_layout.dart:41:38 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/login/pages/login_layout.dart:42:38 • deprecated_member_use
+   info • Use the null-aware marker '?' rather than a null check via an 'if' • lib/features/login/pages/login_layout.dart:133:9 • use_null_aware_elements
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/login/pages/login_layout.dart:259:33 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/login/pages/login_layout.dart:378:43 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/login/pages/login_layout.dart:384:42 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/login/pages/login_layout.dart:385:42 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/login/pages/login_layout.dart:535:40 • deprecated_member_use
+   info • Don't use 'BuildContext's across async gaps, guarded by an unrelated 'mounted' check • lib/features/login/pages/login_layout.dart:701:23 • use_build_context_synchronously
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/login/pages/login_layout.dart:772:33 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/login/pages/login_layout.dart:790:41 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/login/pages/login_layout.dart:893:49 • deprecated_member_use
+warning • Unused import: 'dart:developer' • lib/features/login/pages/otp_page.dart:3:8 • unused_import
+warning • The value of the field '_commonStorageService' isn't used • lib/features/login/pages/otp_page.dart:48:28 • unused_field
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/login/pages/otp_page.dart:68:42 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/login/pages/otp_page.dart:69:42 • deprecated_member_use
+   info • 'initialOptions' is deprecated and shouldn't be used. Use initialSettings instead • lib/features/login/pages/otp_page.dart:87:17 • deprecated_member_use
+   info • 'InAppWebViewGroupOptions' is deprecated and shouldn't be used. Use InAppWebViewSettings instead • lib/features/login/pages/otp_page.dart:87:33 • deprecated_member_use
+   info • 'InAppWebViewOptions' is deprecated and shouldn't be used. Use InAppWebViewSettings instead • lib/features/login/pages/otp_page.dart:88:34 • deprecated_member_use
+   info • 'AndroidInAppWebViewOptions' is deprecated and shouldn't be used. Use InAppWebViewSettings instead • lib/features/login/pages/otp_page.dart:96:28 • deprecated_member_use
+   info • 'AndroidMixedContentMode' is deprecated and shouldn't be used. Use MixedContentMode instead • lib/features/login/pages/otp_page.dart:101:21 • deprecated_member_use
+   info • 'AndroidForceDark' is deprecated and shouldn't be used. Use ForceDark instead • lib/features/login/pages/otp_page.dart:102:32 • deprecated_member_use
+   info • 'onLoadError' is deprecated and shouldn't be used. Use onReceivedError instead • lib/features/login/pages/otp_page.dart:120:17 • deprecated_member_use
+warning • The stack trace variable 'st' isn't used and can be removed • lib/features/login/pages/otp_page.dart:289:17 • unused_catch_stack
+warning • The value of the local variable 'result' isn't used • lib/features/login/pages/otp_page.dart:303:13 • unused_local_variable
+warning • The declaration '_saveUrlHistory' isn't referenced • lib/features/login/pages/otp_page.dart:328:16 • unused_element
+   info • Don't use 'BuildContext's across async gaps • lib/features/login/pages/otp_page.dart:397:11 • use_build_context_synchronously
+warning • The declaration '_extractAndSaveSession' isn't referenced • lib/features/login/pages/otp_page.dart:494:16 • unused_element
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/login/pages/otp_page.dart:595:37 • deprecated_member_use
+   info • 'MaterialStateColor' is deprecated and shouldn't be used. Use WidgetStateColor instead. Moved to the Widgets layer to make code available outside of Material. This feature was deprecated after v3.19.0-0.3.pre • lib/features/login/pages/otp_page.dart:601:32 • deprecated_member_use
+   info • 'MaterialState' is deprecated and shouldn't be used. Use WidgetState instead. Moved to the Widgets layer to make code available outside of Material. This feature was deprecated after v3.19.0-0.3.pre • lib/features/login/pages/otp_page.dart:602:49 • deprecated_member_use
+   info • The import of 'package:flutter/foundation.dart' is unnecessary because all of the used elements are also provided by the import of 'package:flutter/material.dart' • lib/features/login/pages/reset_password_screen.dart:3:8 • unnecessary_import
+warning • The value of the local variable 'screenHeight' isn't used • lib/features/login/pages/reset_password_screen.dart:151:11 • unused_local_variable
+   info • 'WillPopScope' is deprecated and shouldn't be used. Use PopScope instead. The Android predictive back feature will not work with WillPopScope. This feature was deprecated after v3.12.0-1.0.pre • lib/features/login/pages/reset_password_screen.dart:153:12 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/login/pages/reset_password_screen.dart:169:42 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/login/pages/reset_password_screen.dart:170:42 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/login/pages/reset_password_screen.dart:349:37 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/login/pages/reset_password_screen.dart:426:55 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/login/pages/reset_password_screen.dart:472:29 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/login/pages/reset_password_screen.dart:474:48 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/login/pages/reset_password_screen.dart:516:49 • deprecated_member_use
+warning • Unused import: 'dart:developer' • lib/features/login/pages/server_setup_screen.dart:2:8 • unused_import
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/login/pages/server_setup_screen.dart:555:31 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/login/pages/server_setup_screen.dart:555:63 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/login/pages/server_setup_screen.dart:568:39 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/login/pages/server_setup_screen.dart:574:38 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/login/pages/server_setup_screen.dart:575:38 • deprecated_member_use
+warning • Unused import: 'dart:developer' • lib/features/login/providers/login_provider.dart:3:8 • unused_import
+   info • The local variable '_normalize' starts with an underscore • lib/features/login/providers/login_provider.dart:142:14 • no_leading_underscores_for_local_identifiers
+   info • Empty catch block • lib/features/login/providers/login_provider.dart:287:17 • empty_catches
+warning • The value of the local variable 'sessionService' isn't used • lib/features/login/providers/login_provider.dart:579:17 • unused_local_variable
+   info • Empty catch block • lib/features/login/providers/login_provider.dart:585:21 • empty_catches
+warning • The exception variable 'e' isn't used, so the 'catch' clause can be removed • lib/features/login/providers/login_provider.dart:609:34 • unused_catch_clause
+warning • Unused import: 'dart:io' • lib/features/onboarding/pages/get_started_screen.dart:1:8 • unused_import
+   info • The file name 'manufacturingItem.dart' isn't a lower_case_with_underscores identifier • lib/features/operations/models/manufacturingItem.dart:1:1 • file_names
+   info • The variable name 'picking_type_id' isn't a lowerCamelCase identifier • lib/features/operations/models/picking_model.dart:3:14 • non_constant_identifier_names
+   info • The variable name 'picking_type_id' isn't a lowerCamelCase identifier • lib/features/operations/models/picking_model.dart:20:10 • non_constant_identifier_names
+warning • Unused import: 'dart:developer' • lib/features/operations/pages/manufacture_detailed.dart:2:8 • unused_import
+warning • Unused import: 'package:mobo_barcode/features/count/widgets/count_inventory_list_widget.dart' • lib/features/operations/pages/manufacture_detailed.dart:9:8 • unused_import
+warning • Unused import: '../../count/widgets/empty_inventory_state.dart' • lib/features/operations/pages/manufacture_detailed.dart:22:8 • unused_import
+warning • Unused import: '../models/manufacturingItem.dart' • lib/features/operations/pages/manufacture_detailed.dart:24:8 • unused_import
+warning • The value of the local variable 'provider' isn't used • lib/features/operations/pages/manufacture_detailed.dart:91:11 • unused_local_variable
+warning • The value of the local variable 'companyId' isn't used • lib/features/operations/pages/manufacture_detailed.dart:92:11 • unused_local_variable
+   info • Don't use 'BuildContext's across async gaps • lib/features/operations/pages/manufacture_detailed.dart:100:36 • use_build_context_synchronously
+   info • Don't use 'BuildContext's across async gaps • lib/features/operations/pages/manufacture_detailed.dart:101:23 • use_build_context_synchronously
+   info • Don't use 'BuildContext's across async gaps • lib/features/operations/pages/manufacture_detailed.dart:105:32 • use_build_context_synchronously
+   info • Don't use 'BuildContext's across async gaps • lib/features/operations/pages/manufacture_detailed.dart:149:11 • use_build_context_synchronously
+   info • Don't use 'BuildContext's across async gaps • lib/features/operations/pages/manufacture_detailed.dart:159:36 • use_build_context_synchronously
+warning • The operand can't be 'null', so the condition is always 'true' • lib/features/operations/pages/manufacture_detailed.dart:165:41 • unnecessary_null_comparison
+warning • The '!' will have no effect because the receiver can't be null • lib/features/operations/pages/manufacture_detailed.dart:166:38 • unnecessary_non_null_assertion
+   info • Don't use 'BuildContext's across async gaps • lib/features/operations/pages/manufacture_detailed.dart:171:35 • use_build_context_synchronously
+   info • Don't use 'BuildContext's across async gaps • lib/features/operations/pages/manufacture_detailed.dart:176:23 • use_build_context_synchronously
+   info • Don't use 'BuildContext's across async gaps • lib/features/operations/pages/manufacture_detailed.dart:177:36 • use_build_context_synchronously
+   info • Don't use 'BuildContext's across async gaps • lib/features/operations/pages/manufacture_detailed.dart:180:34 • use_build_context_synchronously
+   info • Don't use 'BuildContext's across async gaps • lib/features/operations/pages/manufacture_detailed.dart:189:32 • use_build_context_synchronously
+warning • The declaration '_initializeAudio' isn't referenced • lib/features/operations/pages/manufacture_detailed.dart:193:16 • unused_element
+warning • The value of the local variable 'isEmpty' isn't used • lib/features/operations/pages/manufacture_detailed.dart:202:11 • unused_local_variable
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/operations/pages/manufacture_detailed.dart:491:55 • deprecated_member_use
+warning • The declaration '_buildStepperButton' isn't referenced • lib/features/operations/pages/manufacture_detailed.dart:586:10 • unused_element
+warning • Unused import: 'dart:developer' • lib/features/operations/pages/manufacturing_operation.dart:1:8 • unused_import
+warning • Unused import: '../../count/pages/count_inventory_page.dart' • lib/features/operations/pages/manufacturing_operation.dart:11:8 • unused_import
+warning • Unused import: '../services/operations_service.dart' • lib/features/operations/pages/manufacturing_operation.dart:14:8 • unused_import
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/operations/pages/manufacturing_operation.dart:99:45 • deprecated_member_use
+   info • Use 'isNotEmpty' instead of 'length' to test whether the collection is empty • lib/features/operations/pages/manufacturing_operation.dart:183:21 • prefer_is_empty
+   info • Don't use 'BuildContext's across async gaps • lib/features/operations/pages/manufacturing_operation.dart:233:15 • use_build_context_synchronously
+   info • Don't use 'BuildContext's across async gaps, guarded by an unrelated 'mounted' check • lib/features/operations/pages/manufacturing_operation.dart:237:29 • use_build_context_synchronously
+   info • Don't use 'BuildContext's across async gaps, guarded by an unrelated 'mounted' check • lib/features/operations/pages/manufacturing_operation.dart:238:36 • use_build_context_synchronously
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/operations/pages/manufacturing_operation.dart:454:36 • deprecated_member_use
+warning • Unused import: 'dart:developer' • lib/features/operations/pages/operation_pickings_page.dart:1:8 • unused_import
+   info • Don't use 'BuildContext's across async gaps, guarded by an unrelated 'mounted' check • lib/features/operations/pages/operation_pickings_page.dart:83:29 • use_build_context_synchronously
+   info • Don't use 'BuildContext's across async gaps, guarded by an unrelated 'mounted' check • lib/features/operations/pages/operation_pickings_page.dart:86:34 • use_build_context_synchronously
+   info • Don't use 'BuildContext's across async gaps • lib/features/operations/pages/operation_pickings_page.dart:96:15 • use_build_context_synchronously
+   info • Don't use 'BuildContext's across async gaps, guarded by an unrelated 'mounted' check • lib/features/operations/pages/operation_pickings_page.dart:100:29 • use_build_context_synchronously
+   info • Don't use 'BuildContext's across async gaps, guarded by an unrelated 'mounted' check • lib/features/operations/pages/operation_pickings_page.dart:101:36 • use_build_context_synchronously
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/operations/pages/operation_pickings_page.dart:134:45 • deprecated_member_use
+   info • Use 'isNotEmpty' instead of 'length' to test whether the collection is empty • lib/features/operations/pages/operation_pickings_page.dart:220:21 • prefer_is_empty
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/operations/pages/operation_pickings_page.dart:435:36 • deprecated_member_use
+warning • Unused import: 'dart:developer' • lib/features/operations/pages/operations_page.dart:1:8 • unused_import
+warning • Unused import: '../../../core/routing/app_routes.dart' • lib/features/operations/pages/operations_page.dart:7:8 • unused_import
+warning • Unused import: 'dart:developer' • lib/features/operations/pages/scrap_page.dart:1:8 • unused_import
+   info • The 'child' argument should be last in widget constructor invocations • lib/features/operations/pages/scrap_page.dart:94:13 • sort_child_properties_last
+   info • Don't use 'BuildContext's across async gaps • lib/features/operations/pages/scrap_page.dart:136:34 • use_build_context_synchronously
+   info • Don't use 'BuildContext's across async gaps • lib/features/operations/pages/scrap_page.dart:137:21 • use_build_context_synchronously
+   info • Don't use 'BuildContext's across async gaps • lib/features/operations/pages/scrap_page.dart:140:32 • use_build_context_synchronously
+   info • Don't use 'BuildContext's across async gaps • lib/features/operations/pages/scrap_page.dart:372:52 • use_build_context_synchronously
+   info • Don't use 'BuildContext's across async gaps • lib/features/operations/pages/scrap_page.dart:373:39 • use_build_context_synchronously
+   info • Don't use 'BuildContext's across async gaps • lib/features/operations/pages/scrap_page.dart:376:50 • use_build_context_synchronously
+warning • Unused import: 'dart:developer' • lib/features/operations/providers/operation_pickings_provider.dart:1:8 • unused_import
+   info • The private field _limit could be 'final' • lib/features/operations/providers/operation_pickings_provider.dart:17:7 • prefer_final_fields
+   info • Missing type annotation • lib/features/operations/providers/operation_pickings_provider.dart:79:3 • strict_top_level_inference
+   info • The variable name 'MO' isn't a lowerCamelCase identifier • lib/features/operations/providers/operation_pickings_provider.dart:88:19 • non_constant_identifier_names
+   info • Empty catch block • lib/features/operations/providers/operation_pickings_provider.dart:372:17 • empty_catches
+   info • Empty catch block • lib/features/operations/providers/operation_pickings_provider.dart:395:17 • empty_catches
+warning • The stack trace variable 'stackTrace' isn't used and can be removed • lib/features/operations/providers/operations_provider.dart:32:17 • unused_catch_stack
+warning • Unused import: 'package:flutter/foundation.dart' • lib/features/operations/services/operations_service.dart:2:8 • unused_import
+warning • The stack trace variable 'stackTrace' isn't used and can be removed • lib/features/operations/services/operations_service.dart:160:17 • unused_catch_stack
+warning • The stack trace variable 'st' isn't used and can be removed • lib/features/operations/services/operations_service.dart:240:17 • unused_catch_stack
+warning • The stack trace variable 'st' isn't used and can be removed • lib/features/operations/services/operations_service.dart:295:17 • unused_catch_stack
+warning • The stack trace variable 'st' isn't used and can be removed • lib/features/operations/services/operations_service.dart:403:17 • unused_catch_stack
+warning • The stack trace variable 'st' isn't used and can be removed • lib/features/operations/services/operations_service.dart:482:17 • unused_catch_stack
+   info • The file name 'EmptyManufacturState.dart' isn't a lower_case_with_underscores identifier • lib/features/operations/widgets/EmptyManufacturState.dart:1:1 • file_names
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/operations/widgets/EmptyManufacturState.dart:34:36 • deprecated_member_use
+warning • Unused import: 'dart:developer' • lib/features/operations/widgets/count_manufacturing_list_widget.dart:1:8 • unused_import
+warning • Unused import: '../../../core/services/odoo_session_manager.dart' • lib/features/operations/widgets/count_manufacturing_list_widget.dart:8:8 • unused_import
+warning • Unused import: '../pages/manufacture_detailed.dart' • lib/features/operations/widgets/count_manufacturing_list_widget.dart:15:8 • unused_import
+warning • Unused import: '../pages/manufacturing_operation.dart' • lib/features/operations/widgets/count_manufacturing_list_widget.dart:16:8 • unused_import
+warning • Unused import: '../providers/operation_pickings_provider.dart' • lib/features/operations/widgets/count_manufacturing_list_widget.dart:17:8 • unused_import
+warning • The value of the local variable 'provider' isn't used • lib/features/operations/widgets/count_manufacturing_list_widget.dart:58:11 • unused_local_variable
+warning • The value of the local variable 'companyId' isn't used • lib/features/operations/widgets/count_manufacturing_list_widget.dart:60:11 • unused_local_variable
+   info • Don't use 'BuildContext's across async gaps • lib/features/operations/widgets/count_manufacturing_list_widget.dart:86:44 • use_build_context_synchronously
+   info • Don't use 'BuildContext's across async gaps • lib/features/operations/widgets/count_manufacturing_list_widget.dart:111:52 • use_build_context_synchronously
+   info • Don't use 'BuildContext's across async gaps • lib/features/operations/widgets/count_manufacturing_list_widget.dart:112:39 • use_build_context_synchronously
+   info • Don't use 'BuildContext's across async gaps • lib/features/operations/widgets/count_manufacturing_list_widget.dart:116:48 • use_build_context_synchronously
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/operations/widgets/empty_operations_state.dart:16:52 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/operations/widgets/empty_operations_state.dart:31:56 • deprecated_member_use
+warning • Unused import: 'dart:developer' • lib/features/operations/widgets/manufacture_bottom_sheet.dart:2:8 • unused_import
+warning • The declaration '_scanBarcode' isn't referenced • lib/features/operations/widgets/manufacture_bottom_sheet.dart:56:16 • unused_element
+   info • Don't use 'BuildContext's across async gaps • lib/features/operations/widgets/manufacture_bottom_sheet.dart:83:35 • use_build_context_synchronously
+   info • Don't use 'BuildContext's across async gaps • lib/features/operations/widgets/manufacture_bottom_sheet.dart:88:36 • use_build_context_synchronously
+   info • Use interpolation to compose strings and values • lib/features/operations/widgets/manufacture_bottom_sheet.dart:279:44 • prefer_interpolation_to_compose_strings
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/operations/widgets/manufacture_bottom_sheet.dart:430:40 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/operations/widgets/manufacture_bottom_sheet.dart:571:42 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/operations/widgets/manufacture_bottom_sheet.dart:624:48 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/operations/widgets/manufacture_bottom_sheet.dart:749:40 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/operations/widgets/manufacture_bottom_sheet.dart:790:53 • deprecated_member_use
+   info • Don't use 'BuildContext's across async gaps • lib/features/operations/widgets/manufacture_bottom_sheet.dart:868:51 • use_build_context_synchronously
+   info • Don't use 'BuildContext's across async gaps • lib/features/operations/widgets/manufacture_bottom_sheet.dart:869:51 • use_build_context_synchronously
+   info • Don't use 'BuildContext's across async gaps • lib/features/operations/widgets/manufacture_bottom_sheet.dart:871:39 • use_build_context_synchronously
+   info • Don't use 'BuildContext's across async gaps • lib/features/operations/widgets/manufacture_bottom_sheet.dart:888:53 • use_build_context_synchronously
+   info • Don't use 'BuildContext's across async gaps • lib/features/operations/widgets/manufacture_bottom_sheet.dart:890:41 • use_build_context_synchronously
+   info • Don't use 'BuildContext's across async gaps • lib/features/operations/widgets/manufacture_bottom_sheet.dart:901:53 • use_build_context_synchronously
+   info • Don't use 'BuildContext's across async gaps • lib/features/operations/widgets/manufacture_bottom_sheet.dart:903:41 • use_build_context_synchronously
+   info • Don't use 'BuildContext's across async gaps • lib/features/operations/widgets/manufacture_bottom_sheet.dart:922:41 • use_build_context_synchronously
+   info • Don't use 'BuildContext's across async gaps • lib/features/operations/widgets/manufacture_bottom_sheet.dart:931:51 • use_build_context_synchronously
+   info • Don't use 'BuildContext's across async gaps • lib/features/operations/widgets/manufacture_bottom_sheet.dart:933:39 • use_build_context_synchronously
+   info • Don't use 'BuildContext's across async gaps • lib/features/operations/widgets/manufacture_bottom_sheet.dart:941:49 • use_build_context_synchronously
+   info • Don't use 'BuildContext's across async gaps • lib/features/operations/widgets/manufacture_bottom_sheet.dart:943:37 • use_build_context_synchronously
+   info • Statements in an if should be enclosed in a block • lib/features/operations/widgets/manufacture_bottom_sheet.dart:950:35 • curly_braces_in_flow_control_structures
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/operations/widgets/manufacture_bottom_sheet.dart:1062:40 • deprecated_member_use
+   info • Don't use 'BuildContext's across async gaps, guarded by an unrelated 'mounted' check • lib/features/operations/widgets/manufacture_picking_filter_bottom_sheet.dart:180:41 • use_build_context_synchronously
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/operations/widgets/manufacture_picking_filter_bottom_sheet.dart:557:36 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/operations/widgets/manufacture_picking_filter_bottom_sheet.dart:573:42 • deprecated_member_use
+warning • Unused import: 'dart:developer' • lib/features/operations/widgets/operation_card.dart:1:8 • unused_import
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/operations/widgets/operation_card.dart:75:66 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/operations/widgets/operation_card.dart:92:48 • deprecated_member_use
+   info • The type of the right operand ('int') isn't a subtype or a supertype of the left operand ('Color') • lib/features/operations/widgets/operation_card.dart:98:50 • unrelated_type_equality_checks
+warning • The declaration '_getOperationDescription' isn't referenced • lib/features/operations/widgets/operation_card.dart:116:10 • unused_element
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/operations/widgets/operation_picking_list_tile.dart:35:48 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/operations/widgets/operation_picking_list_tile.dart:65:58 • deprecated_member_use
+   info • Don't use 'BuildContext's across async gaps, guarded by an unrelated 'mounted' check • lib/features/operations/widgets/operation_pickings_filter_bottom_sheet.dart:176:41 • use_build_context_synchronously
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/operations/widgets/operation_pickings_filter_bottom_sheet.dart:503:36 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/operations/widgets/operation_pickings_filter_bottom_sheet.dart:519:42 • deprecated_member_use
+warning • Unused import: 'dart:developer' • lib/features/product_listing/pages/product_listing_page.dart:3:8 • unused_import
+   info • Don't use 'BuildContext's across async gaps • lib/features/product_listing/pages/product_listing_page.dart:52:32 • use_build_context_synchronously
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/product_listing/pages/product_listing_page.dart:84:45 • deprecated_member_use
+warning • Unused import: 'dart:developer' • lib/features/product_listing/provider/product_provider.dart:1:8 • unused_import
+   info • Empty catch block • lib/features/product_listing/provider/product_provider.dart:94:17 • empty_catches
+   info • Unnecessary use of multiple underscores • lib/features/product_listing/widget/product_card.dart:57:35 • unnecessary_underscores
+   info • Unnecessary use of multiple underscores • lib/features/product_listing/widget/product_card.dart:57:39 • unnecessary_underscores
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/product_listing/widget/product_card.dart:93:49 • deprecated_member_use
+warning • Unused import: 'dart:developer' • lib/features/product_listing/widget/product_filter_bottom_sheet.dart:3:8 • unused_import
+   info • Unnecessary empty statement • lib/features/product_listing/widget/product_filter_bottom_sheet.dart:199:21 • empty_statements
+   info • Don't use 'BuildContext's across async gaps • lib/features/profile/pages/profile_detail_screen.dart:149:36 • use_build_context_synchronously
+   info • Use of 'return' in a 'finally' clause • lib/features/profile/pages/profile_detail_screen.dart:248:21 • control_flow_in_finally
+   info • Use of 'return' in a 'finally' clause • lib/features/profile/pages/profile_detail_screen.dart:314:21 • control_flow_in_finally
+   info • Don't use 'BuildContext's across async gaps • lib/features/profile/pages/profile_detail_screen.dart:327:36 • use_build_context_synchronously
+   info • Don't use 'BuildContext's across async gaps • lib/features/profile/pages/profile_detail_screen.dart:332:34 • use_build_context_synchronously
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/profile/pages/profile_detail_screen.dart:402:38 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/profile/pages/profile_detail_screen.dart:403:49 • deprecated_member_use
+   info • Don't use 'BuildContext's across async gaps, guarded by an unrelated 'mounted' check • lib/features/profile/pages/profile_detail_screen.dart:626:25 • use_build_context_synchronously
+   info • Don't use 'BuildContext's across async gaps, guarded by an unrelated 'mounted' check • lib/features/profile/pages/profile_detail_screen.dart:635:25 • use_build_context_synchronously
+   info • Unnecessary use of multiple underscores • lib/features/profile/pages/profile_detail_screen.dart:885:53 • unnecessary_underscores
+   info • Don't use 'BuildContext's across async gaps • lib/features/profile/pages/profile_detail_screen.dart:928:30 • use_build_context_synchronously
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/profile/pages/profile_detail_screen.dart:1325:45 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/profile/pages/profile_detail_screen.dart:1353:51 • deprecated_member_use
+   info • 'onPopInvoked' is deprecated and shouldn't be used. Use onPopInvokedWithResult instead. This feature was deprecated after v3.22.0-12.0.pre • lib/features/profile/pages/profile_detail_screen.dart:1404:7 • deprecated_member_use
+   info • Don't use 'BuildContext's across async gaps, guarded by an unrelated 'mounted' check • lib/features/profile/pages/profile_detail_screen.dart:1440:31 • use_build_context_synchronously
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/profile/pages/profile_screen.dart:241:30 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/profile/pages/profile_screen.dart:242:30 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/profile/pages/profile_screen.dart:250:35 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/profile/pages/profile_screen.dart:324:41 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/profile/pages/profile_screen.dart:392:38 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/profile/pages/profile_screen.dart:393:38 • deprecated_member_use
+   info • The import of 'dart:typed_data' is unnecessary because all of the used elements are also provided by the import of 'package:flutter/foundation.dart' • lib/features/profile/providers/profile_provider.dart:4:8 • unnecessary_import
+   info • The import of 'package:flutter/material.dart' is unnecessary because all of the used elements are also provided by the import of 'package:flutter/foundation.dart' • lib/features/profile/providers/profile_provider.dart:6:8 • unnecessary_import
+warning • The value of the field '_cacheKeyUserWriteDate' isn't used • lib/features/profile/providers/profile_provider.dart:25:23 • unused_field
+   info • Statements in an if should be enclosed in a block • lib/features/profile/providers/profile_provider.dart:72:7 • curly_braces_in_flow_control_structures
+   info • Empty catch block • lib/features/profile/providers/profile_provider.dart:251:17 • empty_catches
+warning • The operand can't be 'null', so the condition is always 'false' • lib/features/profile/providers/profile_provider.dart:266:45 • unnecessary_null_comparison
+   info • Empty catch block • lib/features/profile/providers/profile_provider.dart:343:23 • empty_catches
+   info • Empty catch block • lib/features/profile/providers/profile_provider.dart:372:17 • empty_catches
+   info • Empty catch block • lib/features/profile/providers/profile_provider.dart:402:17 • empty_catches
+warning • The operand can't be 'null', so the condition is always 'false' • lib/features/profile/providers/profile_provider.dart:433:45 • unnecessary_null_comparison
+warning • The operand can't be 'null', so the condition is always 'false' • lib/features/profile/providers/profile_provider.dart:543:45 • unnecessary_null_comparison
+   info • Empty catch block • lib/features/profile/providers/profile_provider.dart:732:17 • empty_catches
+   info • Empty catch block • lib/features/profile/providers/profile_provider.dart:747:17 • empty_catches
+warning • The operand can't be 'null', so the condition is always 'false' • lib/features/profile/providers/profile_provider.dart:755:45 • unnecessary_null_comparison
+   info • Empty catch block • lib/features/profile/providers/profile_provider.dart:792:17 • empty_catches
+   info • Empty catch block • lib/features/profile/providers/profile_provider.dart:805:17 • empty_catches
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/profile/widgets/profile_header_card.dart:77:33 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/profile/widgets/profile_header_card.dart:117:51 • deprecated_member_use
+warning • Unused import: 'dart:developer' • lib/features/profile/widgets/switch_account_widget.dart:3:8 • unused_import
+warning • Unused import: '../../../app/home_scaffold.dart' • lib/features/profile/widgets/switch_account_widget.dart:18:8 • unused_import
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/profile/widgets/switch_account_widget.dart:100:53 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/profile/widgets/switch_account_widget.dart:149:43 • deprecated_member_use
+warning • The value of the local variable 'current' isn't used • lib/features/profile/widgets/switch_account_widget.dart:301:17 • unused_local_variable
+warning • The declaration '_removeAccount' isn't referenced • lib/features/profile/widgets/switch_account_widget.dart:416:16 • unused_element
+   info • Empty catch block • lib/features/profile/widgets/switch_account_widget.dart:532:19 • empty_catches
+warning • The operand can't be 'null', so the condition is always 'true' • lib/features/profile/widgets/switch_account_widget.dart:641:22 • unnecessary_null_comparison
+warning • The value of the local variable 'client' isn't used • lib/features/profile/widgets/switch_account_widget.dart:642:15 • unused_local_variable
+warning • The value of the local variable 'userCompanies' isn't used • lib/features/profile/widgets/switch_account_widget.dart:652:15 • unused_local_variable
+warning • Dead code • lib/features/profile/widgets/switch_account_widget.dart:676:14 • dead_code
+   info • Don't use 'BuildContext's across async gaps • lib/features/review/services/review_service.dart:116:41 • use_build_context_synchronously
+   info • Empty catch block • lib/features/review/services/review_service.dart:152:17 • empty_catches
+   info • Empty catch block • lib/features/review/services/review_service.dart:172:17 • empty_catches
+warning • The value of the local variable 'openCount' isn't used • lib/features/review/services/review_service.dart:193:9 • unused_local_variable
+warning • The value of the local variable 'eventCount' isn't used • lib/features/review/services/review_service.dart:194:9 • unused_local_variable
+warning • The value of the local variable 'daysSinceFirst' isn't used • lib/features/review/services/review_service.dart:202:13 • unused_local_variable
+warning • The value of the local variable 'nextAllowedDate' isn't used • lib/features/review/services/review_service.dart:209:13 • unused_local_variable
+   info • The prefix 'AppStyle' isn't a lower_case_with_underscores identifier • lib/features/review/widget/rating_dialog.dart:4:49 • library_prefixes
+   info • Parameter 'key' could be a super parameter • lib/features/review/widget/rating_dialog.dart:12:9 • use_super_parameters
+   info • Invalid use of a private type in a public API • lib/features/review/widget/rating_dialog.dart:19:3 • library_private_types_in_public_api
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/review/widget/rating_dialog.dart:103:45 • deprecated_member_use
+   info • Don't use 'BuildContext's across async gaps • lib/features/review/widget/rating_dialog.dart:227:39 • use_build_context_synchronously
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/review/widget/rating_dialog.dart:234:47 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/review/widget/rating_dialog.dart:245:47 • deprecated_member_use
+warning • Unused import: 'dart:developer' • lib/features/scan/pages/scan_page.dart:1:8 • unused_import
+warning • Unused import: 'package:provider/provider.dart' • lib/features/scan/pages/scan_page.dart:8:8 • unused_import
+warning • Unused import: '../../operations/models/picking_type_model.dart' • lib/features/scan/pages/scan_page.dart:10:8 • unused_import
+warning • Unused import: '../../operations/pages/operation_pickings_page.dart' • lib/features/scan/pages/scan_page.dart:11:8 • unused_import
+warning • Unused import: '../../operations/providers/operation_pickings_provider.dart' • lib/features/scan/pages/scan_page.dart:12:8 • unused_import
+   info • Don't use 'BuildContext's across async gaps • lib/features/scan/pages/scan_page.dart:97:37 • use_build_context_synchronously
+   info • Don't use 'BuildContext's across async gaps • lib/features/scan/pages/scan_page.dart:123:36 • use_build_context_synchronously
+   info • Don't use 'BuildContext's across async gaps • lib/features/scan/pages/scan_page.dart:144:31 • use_build_context_synchronously
+   info • Don't use 'BuildContext's across async gaps • lib/features/scan/pages/scan_page.dart:171:36 • use_build_context_synchronously
+   info • Don't use 'BuildContext's across async gaps • lib/features/scan/pages/scan_page.dart:181:31 • use_build_context_synchronously
+   info • Don't use 'BuildContext's across async gaps • lib/features/scan/pages/scan_page.dart:196:35 • use_build_context_synchronously
+   info • Don't use 'BuildContext's across async gaps • lib/features/scan/pages/scan_page.dart:200:35 • use_build_context_synchronously
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/scan/pages/scan_page.dart:344:37 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/scan/pages/scan_page.dart:350:41 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/scan/widgets/scan_overlay.dart:21:30 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/scan/widgets/scan_overlay.dart:112:30 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/scan/widgets/scan_overlay.dart:112:60 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/scan/widgets/scan_tip_item.dart:31:46 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/scan/widgets/scanner_card.dart:49:33 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/scan/widgets/scanner_card.dart:132:46 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/scan/widgets/scanner_card.dart:146:39 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/scan/widgets/scanner_card.dart:147:39 • deprecated_member_use
+warning • Unused import: 'dart:developer' • lib/features/settings/pages/settings_screen.dart:1:8 • unused_import
+warning • Unused import: '../../profile/providers/profile_provider.dart' • lib/features/settings/pages/settings_screen.dart:22:8 • unused_import
+warning • The value of the field '_isLoading' isn't used • lib/features/settings/pages/settings_screen.dart:32:8 • unused_field
+   info • Empty catch block • lib/features/settings/pages/settings_screen.dart:69:17 • empty_catches
+warning • The declaration '_clearCache' isn't referenced • lib/features/settings/pages/settings_screen.dart:115:16 • unused_element
+   info • 'WillPopScope' is deprecated and shouldn't be used. Use PopScope instead. The Android predictive back feature will not work with WillPopScope. This feature was deprecated after v3.12.0-1.0.pre • lib/features/settings/pages/settings_screen.dart:198:16 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/settings/pages/settings_screen.dart:215:45 • deprecated_member_use
+   info • Unnecessary empty statement • lib/features/settings/pages/settings_screen.dart:269:1 • empty_statements
+warning • The declaration '_showLogoutDialog' isn't referenced • lib/features/settings/pages/settings_screen.dart:297:16 • unused_element
+   info • Don't use 'BuildContext's across async gaps, guarded by an unrelated 'mounted' check • lib/features/settings/pages/settings_screen.dart:547:31 • use_build_context_synchronously
+   info • Don't use 'BuildContext's across async gaps, guarded by an unrelated 'mounted' check • lib/features/settings/pages/settings_screen.dart:655:29 • use_build_context_synchronously
+   info • Don't use 'BuildContext's across async gaps, guarded by an unrelated 'mounted' check • lib/features/settings/pages/settings_screen.dart:662:29 • use_build_context_synchronously
+   info • Don't use 'BuildContext's across async gaps, guarded by an unrelated 'mounted' check • lib/features/settings/pages/settings_screen.dart:684:29 • use_build_context_synchronously
+   info • Don't use 'BuildContext's across async gaps, guarded by an unrelated 'mounted' check • lib/features/settings/pages/settings_screen.dart:691:29 • use_build_context_synchronously
+warning • Unused import: 'dart:developer' • lib/features/splash/splash_screen.dart:1:8 • unused_import
+warning • Unused import: 'app/app_entry.dart' • lib/main.dart:6:8 • unused_import
+   info • The import of 'package:flutter/animation.dart' is unnecessary because all of the used elements are also provided by the import of 'package:flutter/material.dart' • lib/shared/helper/helper_method.dart:1:8 • unnecessary_import
+warning • Unused import: 'dart:developer' • lib/shared/services/location_services.dart:1:8 • unused_import
+warning • Unused import: 'package:flutter/foundation.dart' • lib/shared/services/location_services.dart:3:8 • unused_import
+warning • Unused import: 'dart:developer' • lib/shared/services/product_search_service.dart:1:8 • unused_import
+warning • Unused import: 'package:flutter/foundation.dart' • lib/shared/services/warehouse_services.dart:1:8 • unused_import
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/shared/widgets/action_button.dart:21:33 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/shared/widgets/badges/status_badge.dart:125:33 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/shared/widgets/badges/status_badge.dart:128:35 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/shared/widgets/connection_status_widget.dart:31:40 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/shared/widgets/dialogs/common_dialog.dart:65:39 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/shared/widgets/dialogs/common_dialog.dart:106:76 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/shared/widgets/dialogs/common_dialog.dart:109:78 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/shared/widgets/dialogs/data_loss_warning_dialog.dart:38:61 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/shared/widgets/dialogs/loading_dialog.dart:12:34 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/shared/widgets/dialogs/product_selector_dialog.dart:208:62 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/shared/widgets/dialogs/product_selector_dialog.dart:209:63 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/shared/widgets/empty_state.dart:85:54 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/shared/widgets/errors/common_error_widget.dart:135:47 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/shared/widgets/errors/common_error_widget.dart:138:45 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/shared/widgets/errors/common_error_widget.dart:157:44 • deprecated_member_use
+warning • This default clause is covered by the previous cases • lib/shared/widgets/errors/common_error_widget.dart:254:7 • unreachable_switch_default
+warning • This default clause is covered by the previous cases • lib/shared/widgets/errors/common_error_widget.dart:299:7 • unreachable_switch_default
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/shared/widgets/errors/module_missing_error.dart:54:37 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/shared/widgets/errors/module_missing_error.dart:55:34 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/shared/widgets/errors/module_missing_error.dart:59:39 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/shared/widgets/errors/module_missing_error.dart:60:36 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/shared/widgets/errors/module_missing_error.dart:67:54 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/shared/widgets/errors/module_missing_error.dart:114:54 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/shared/widgets/errors/universal_error_widget.dart:53:40 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/shared/widgets/errors/universal_error_widget.dart:56:42 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/shared/widgets/errors/universal_error_widget.dart:114:54 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/shared/widgets/errors/universal_error_widget.dart:155:38 • deprecated_member_use
+   info • Angle brackets will be interpreted as HTML • lib/shared/widgets/filters/active_filters_badge.dart:9:55 • unintended_html_in_doc_comment
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/shared/widgets/filters/active_filters_badge.dart:37:74 • deprecated_member_use
+   info • Unnecessary use of string interpolation • lib/shared/widgets/filters/group_by_pill.dart:32:13 • unnecessary_string_interpolations
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/shared/widgets/flash_overlay.dart:81:44 • deprecated_member_use
+warning • Unused import: 'dart:developer' • lib/shared/widgets/forms/custom_dropdown.dart:1:8 • unused_import
+   info • The variable name 'location_id' isn't a lowerCamelCase identifier • lib/shared/widgets/forms/custom_dropdown.dart:22:17 • non_constant_identifier_names
+   info • The variable name 'location_id' isn't a lowerCamelCase identifier • lib/shared/widgets/forms/custom_dropdown.dart:33:10 • non_constant_identifier_names
+   info • Parameter 'key' could be a super parameter • lib/shared/widgets/forms/custom_dropdown.dart:62:3 • use_super_parameters
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/shared/widgets/forms/custom_dropdown.dart:326:38 • deprecated_member_use
+   info • 'value' is deprecated and shouldn't be used. Use initialValue instead. This will set the initial value for the form field. This feature was deprecated after v3.33.0-1.0.pre • lib/shared/widgets/forms/custom_dropdown_field.dart:42:11 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/shared/widgets/forms/overlay_dropdown.dart:84:43 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/shared/widgets/forms/overlay_dropdown.dart:90:42 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/shared/widgets/forms/overlay_dropdown.dart:91:42 • deprecated_member_use
+   info • 'translate' is deprecated and shouldn't be used. Use translateByVector3, translateByVector4, or translateByDouble instead • lib/shared/widgets/images/full_image_screen.dart:40:11 • deprecated_member_use
+   info • 'scale' is deprecated and shouldn't be used. Use scaleByVector3, scaleByVector4, or scaleByDouble instead • lib/shared/widgets/images/full_image_screen.dart:44:11 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/shared/widgets/loaders/list_shimmer.dart:34:34 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/shared/widgets/loaders/list_shimmer.dart:35:34 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/shared/widgets/loaders/loading_widget.dart:65:33 • deprecated_member_use
+warning • Unused import: 'package:hugeicons/hugeicons.dart' • lib/shared/widgets/loading/dailog_box.dart:2:8 • unused_import
+   info • Missing type annotation • lib/shared/widgets/loading/dailog_box.dart:6:1 • strict_top_level_inference
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/shared/widgets/loading/dailog_box.dart:36:38 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/shared/widgets/navigation/app_bottom_nav.dart:29:33 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/shared/widgets/pagination/pagination_controls.dart:26:50 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/shared/widgets/pagination/pagination_controls.dart:26:83 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/shared/widgets/pagination/pagination_controls.dart:41:34 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/shared/widgets/pagination/pagination_controls.dart:42:34 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/shared/widgets/pagination/pagination_controls.dart:47:36 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/shared/widgets/pagination/pagination_controls.dart:48:36 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/shared/widgets/pagination/pagination_controls.dart:59:44 • deprecated_member_use
+warning • The value of the local variable 'borderColor' isn't used • lib/shared/widgets/section_card.dart:21:11 • unused_local_variable
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/shared/widgets/section_card.dart:31:32 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/shared/widgets/section_card.dart:32:32 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/shared/widgets/snackbars/custom_snackbar.dart:196:33 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/shared/widgets/toggles/mobo_checkbox.dart:60:27 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/shared/widgets/toggles/mobo_toggle.dart:32:72 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/shared/widgets/toggles/mobo_toggle.dart:38:47 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/shared/widgets/toggles/mobo_toggle.dart:57:41 • deprecated_member_use
+warning • Unused import: 'package:hugeicons/hugeicons.dart' • lib/shared/widgets/widget_card/card_widget.dart:2:8 • unused_import
+warning • The value of the local variable 'isDark' isn't used • lib/shared/widgets/widget_card/card_widget.dart:9:11 • unused_local_variable
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/shared/widgets/widget_card/card_widget.dart:20:33 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/shared/widgets/widget_card/card_widget.dart:25:33 • deprecated_member_use
+
+551 issues found. (ran in 1.5s)
