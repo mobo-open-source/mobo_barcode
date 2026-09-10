@@ -82,7 +82,7 @@ Mobo Barcode is built using modern technologies to ensure reliability and perfor
 ##  Supported Odoo Versions
 
 Tested and verified on:
-- **Odoo version 17 - 19** (Community & Enterprise)
+- **Odoo version 17 - 19** (Enterprise)
 
 ##  Getting Started
 
