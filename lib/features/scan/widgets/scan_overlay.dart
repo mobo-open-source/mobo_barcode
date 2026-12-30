@@ -18,7 +18,7 @@ class ScannerOverlayPainter extends CustomPainter {
     final Color cornerColor = const Color(0xFFB71C1C);
 
     final Paint backgroundPaint = Paint()
-      ..color = Colors.black.withOpacity(0.5);
+      ..color = Colors.black.withValues(alpha: 0.5);
 
     final Path backgroundPath = Path()
       ..addRect(Rect.fromLTWH(0, 0, size.width, size.height));
@@ -103,7 +103,7 @@ class ScannerOverlayPainter extends CustomPainter {
       ..shader = LinearGradient(
         begin: Alignment.topCenter,
         end: Alignment.bottomCenter,
-        colors: [cornerColor.withOpacity(0.5), cornerColor.withOpacity(0.0)],
+        colors: [cornerColor.withValues(alpha: 0.5), cornerColor.withValues(alpha: 0.0)],
       ).createShader(Rect.fromLTWH(scanRect.left, lineY, scanRect.width, 40));
 
     canvas.drawRect(

@@ -3,9 +3,36 @@
 
 import 'package:mobo_barcode/core/services/odoo_session_manager.dart';
 import 'package:mobo_barcode/features/product_listing/model/stock_quant.dart';
+import '../../../core/utils/base64_utils.dart';
 
 /// Service class for fetching stock quant (product inventory) data from Odoo.
 class ProductServices{
+
+  /// Reads `image_1920` from `product.product` for [productId].
+  ///
+  /// `stock.quant` has no image field on any Odoo version (16-19), so the image
+  /// cannot be selected alongside the quants and is fetched separately.
+  /// Returns `null` when the product has no image or the read fails — a missing
+  /// image must never break the listing.
+  Future<String?> _fetchProductImage(int productId) async {
+    try {
+      final result = await OdooSessionManager.callKwWithCompany({
+        'model': 'product.product',
+        'method': 'read',
+        'args': [
+          [productId],
+          ['image_1920'],
+        ],
+        'kwargs': {},
+      });
+
+      final rows = result as List;
+      if (rows.isEmpty) return null;
+      return binaryFieldBase64((rows.first as Map)['image_1920']);
+    } catch (_) {
+      return null;
+    }
+  }
 
   Future getProductDetails({
     String search = '',
@@ -13,6 +40,7 @@ class ProductServices{
     required int limit,
     required int id,
     required int offset,
+    int? lotId,
   }) async {
 
 
@@ -20,6 +48,8 @@ class ProductServices{
     final uid  = session!.userId;
     final List domain = [
       ['product_id', '=', id],
+      // A scanned lot narrows the product's stock to that lot's lines.
+      if (lotId != null) ['lot_id', '=', lotId],
     ];
 
     if (search.isNotEmpty) {
@@ -86,7 +116,6 @@ class ProductServices{
             'available_quantity',
             'lot_id',
             'package_id',
-            'image_1920',
           ]
         ],
         'kwargs': {
@@ -97,7 +126,16 @@ class ProductServices{
 
 
       final res = result as List;
-      final product = res.map((s) => StockQuant.fromJson(s)).toList();
+
+      // Every quant here belongs to the same product (the domain pins
+      // product_id), so one extra read covers the whole page.
+      final image = await _fetchProductImage(id);
+      final product = res
+          .map((s) => StockQuant.fromJson({
+                ...(s as Map<String, dynamic>),
+                'image_1920': image,
+              }))
+          .toList();
 
       return product;
 
@@ -110,12 +148,15 @@ class ProductServices{
     String search = '',
     List<dynamic> filter = const [],
     required int id,
+    int? lotId,
   }) async {
     final session = await OdooSessionManager.getCurrentSession();
     final uid  = session!.userId;
 
     final List domain = [
       ['product_id', '=', id],
+      // A scanned lot narrows the product's stock to that lot's lines.
+      if (lotId != null) ['lot_id', '=', lotId],
     ];
 
     if (search.isNotEmpty) {

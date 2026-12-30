@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../features/login/pages/server_setup_screen.dart';
 import '../../features/login/pages/credentials_screen.dart';
-import '../../features/login/pages/add_account_screen.dart';
 import '../../features/login/pages/app_lock_screen.dart';
 import '../../features/login/pages/reset_password_screen.dart';
 import '../../app/app_entry.dart';
@@ -23,7 +22,9 @@ class RouteGenerator {
     switch (settings.name) {
       case AppRoutes.serverSetup:
         return MaterialPageRoute(
-          builder: (_) => const ServerSetupScreen(),
+          builder: (_) => ServerSetupScreen(
+            initialError: args is Map ? args['initialErrorMessage'] as String? : null,
+          ),
           settings: settings,
         );
 
@@ -42,11 +43,6 @@ class RouteGenerator {
           settings: settings,
         );
 
-      case AppRoutes.addAccount:
-        return MaterialPageRoute(
-          builder: (_) => const AddAccountScreen(),
-          settings: settings,
-        );
 
       case AppRoutes.appLock:
         if (args is Map<String, dynamic>) {

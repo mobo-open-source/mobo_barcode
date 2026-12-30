@@ -87,12 +87,9 @@ class ReviewService {
           _wasRequestedThisRun = true;
 
           CustomRatingDialog.show(context);
-        } else {
-          /// If no context, we just wait or skip for now to avoid showing dialog on transition screen
         }
-      } else {
+        // Without a screen to show it on, it waits for the next app start.
       }
-    } else {
     }
   }
 
@@ -106,6 +103,7 @@ class ReviewService {
   /// Track app open and show dialog if criteria met
   Future<void> checkAndShowRating(BuildContext context) async {
     final prefs = await SharedPreferences.getInstance();
+    if (!context.mounted) return;
     await _checkAndRequestReview(prefs, context);
   }
 
@@ -141,7 +139,8 @@ class ReviewService {
   Future<void> openStoreListing() async {
     try {
       await _inAppReview.openStoreListing();
-    } catch (e) {
+    } catch (_) {
+      // No store on this device; a rating is not worth an error message.
     }
   }
 
@@ -159,9 +158,9 @@ class ReviewService {
 
       if (await canLaunchUrl(emailLaunchUri)) {
         await launchUrl(emailLaunchUri);
-      } else {
       }
-    } catch (e) {
+    } catch (_) {
+      // No mail app; feedback is optional.
     }
   }
 
@@ -176,34 +175,6 @@ class ReviewService {
   Future<void> neverAskAgain() async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool(_keyNeverAskAgain, true);
-  }
-
-  /// Debug method to print current review tracking statistics
-    Future<void> printReviewStats() async {
-    final prefs = await SharedPreferences.getInstance();
-
-    int openCount = prefs.getInt(_keyOpenCount) ?? 0;
-    int eventCount = prefs.getInt(_keyEventCount) ?? 0;
-    int? firstOpenEpoch = prefs.getInt(_keyFirstOpenDate);
-    int? nextAllowedEpoch = prefs.getInt(_keyNextAllowedDate);
-
-
-    if (firstOpenEpoch != null) {
-      final firstOpenDate =
-      DateTime.fromMillisecondsSinceEpoch(firstOpenEpoch);
-      final daysSinceFirst =
-          DateTime.now().difference(firstOpenDate).inDays;
-
-    } else {
-    }
-
-    if (nextAllowedEpoch != null) {
-      final nextAllowedDate =
-      DateTime.fromMillisecondsSinceEpoch(nextAllowedEpoch);
-
-    } else {
-    }
-
   }
 
   /// Reset all review tracking data (useful for testing)

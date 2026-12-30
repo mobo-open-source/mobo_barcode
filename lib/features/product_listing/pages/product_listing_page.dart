@@ -2,22 +2,37 @@
 
 
 import 'package:flutter/material.dart';
-import 'package:hugeicons/hugeicons.dart';
-import 'package:lottie/lottie.dart';
 import 'package:mobo_barcode/features/product_listing/provider/product_provider.dart';
+import 'package:mobo_barcode/features/product_detail/pages/product_detail_page.dart';
+import 'package:mobo_barcode/features/product_listing/model/stock_quant.dart';
 import 'package:mobo_barcode/features/product_listing/widget/product_card.dart';
-import 'package:mobo_barcode/features/product_listing/widget/product_filter_bottom_sheet.dart';
 import 'package:provider/provider.dart';
 
-import '../../../core/const/app_colors.dart';
+import '../../../shared/widgets/errors/universal_error_widget.dart';
+import '../../../shared/widgets/filters/active_filters_badge.dart';
+import '../../../shared/widgets/list_empty_state.dart';
+import '../../../shared/widgets/mobo/mobo_filter_sheet.dart';
+import '../../../shared/search/mobo_search_catalog.dart';
 import '../../../shared/widgets/loaders/list_shimmer.dart';
+import '../../../shared/widgets/loaders/smooth_switcher.dart';
 import '../../../shared/widgets/pagination/pagination_controls.dart';
+import '../../../shared/widgets/search/mobo_search_filter_bar.dart';
 import '../../../shared/widgets/snackbars/custom_snackbar.dart';
 
 /// Page that lists stock quants for a given location, with search, filter, and pagination support.
 class ProductListingPage extends StatefulWidget {
   final int id;
-  const ProductListingPage({super.key,required this.id});
+
+  /// Set when the page was opened by scanning a lot: only that lot's stock
+  /// lines are listed, and [lotName] heads the page.
+  final int? lotId;
+  final String? lotName;
+  const ProductListingPage({
+    super.key,
+    required this.id,
+    this.lotId,
+    this.lotName,
+  });
 
   @override
   State<ProductListingPage> createState() => _ProductListingPageState();
@@ -32,25 +47,77 @@ class _ProductListingPageState extends State<ProductListingPage> {
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) async {
-      context.read<ProductProvider>().clearFilter();
-      context.read<ProductProvider>().setActiveFilters(["Internal Location"]);
-      
+    // Before the first build, not after it: the provider is shared by every
+    // listing page, so until it is reset the first frame draws the previous
+    // product's rows (and the new one opens on the old page number). Reset
+    // here, the page's first frame is the loading state.
+    context.read<ProductProvider>().prepareFor(
+      filters: const ["Internal Location"],
+      lotId: widget.lotId,
+    );
+
+    // The fetch notifies listeners, which is not allowed during a build, so it
+    // waits for the first frame.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
       context.read<ProductProvider>().fetchProductDetails(productId: widget.id);
     });
-
   }
 
-  Future<void> _onRefresh()async{
-    try{
+  /// The same filter sheet Transfers and Manufacturing Orders open, with the
+  /// Group By tab left out — stock lines have nothing to group by.
+  ///
+  /// A filter's id is its label: the provider keeps the chosen labels and
+  /// `ProductServices` turns each into its domain, so the catalog carries no
+  /// leaves of its own.
+  void _showFilterSheet(ProductProvider provider) {
+    List<List<dynamic>> noLeaves(MoboFilterContext _) => const [];
+
+    showMoboFilterSheet(
+      context: context,
+      title: 'Filter',
+      filters: [
+        for (final name in provider.completeFiltersTotal)
+          MoboSearchFilter(id: name, label: name, section: 1, leaves: noLeaves),
+        for (final name in provider.state)
+          MoboSearchFilter(id: name, label: name, section: 2, leaves: noLeaves),
+      ],
+      groupBys: const [],
+      selectedFilterIds: provider.activeFilters.toSet(),
+      groupBy: null,
+      sectionLabels: const {1: 'Location Filters', 2: 'Product State'},
+      onClearAll: () {
+        provider.clearFilter();
+        provider.fetchProductDetails(productId: widget.id, reset: true);
+      },
+      onApply: (result) {
+        provider.setActiveFilters(result.filterIds.toList());
+        provider.fetchProductDetails(productId: widget.id, reset: true);
+      },
+    );
+  }
+
+  /// Opens the details of the product [item] is a stock line of. The page lists
+  /// one product's stock, so it is the page's own product unless the line
+  /// carries another id.
+  Future<void> _openProduct(StockQuant item) {
+    return Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => ProductDetailPage(
+          productId: item.productId ?? widget.id,
+          productName: item.productName?.replaceAll(RegExp(r'\[.*?\]\s*'), ''),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _onRefresh() async {
+    try {
       final provider = Provider.of<ProductProvider>(context, listen: false);
-      await provider.fetchProductDetails(reset: true,productId: widget.id);
-
-    }catch(e){
-      CustomSnackbar.showError(context, "Refresh failed");
-
+      await provider.fetchProductDetails(reset: true, productId: widget.id);
+    } catch (e) {
+      if (mounted) CustomSnackbar.showError(context, "Refresh failed");
     }
-
   }
 
 
@@ -59,296 +126,136 @@ class _ProductListingPageState extends State<ProductListingPage> {
 
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
-    final profileProvider = context.read<ProductProvider>();
-
 
     return Scaffold(
       appBar: AppBar(
-        title: Text("Products"),
+        title: Text(widget.lotName == null ? "Products" : "Lot ${widget.lotName}"),
       ),
-      body: Column(
-        children: [
-          Container(
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: theme.scaffoldBackgroundColor,
-            ),
-            child: Container(
-              decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(12),
-                  boxShadow: [
-                    BoxShadow(
-                        color: Colors.black.withOpacity(0.07),
-                        blurRadius: 10,
-                        offset: const Offset(4, 4),
-                        spreadRadius: 2
-                    )
-                  ]
-              ),
-              child: TextField(
-                onTapOutside: (val) {
-                  FocusScope.of(context).unfocus();
-                },
-                controller: _searchController,
-                decoration: InputDecoration(
-                  hintText: 'Search Products using Id...',
-                  hintStyle: TextStyle(
-                    color: isDark ? Colors.white70 : const Color(0xff1E1E1E),
-                    fontWeight: FontWeight.w400,
-                    fontSize: 15,
-                  ),
-                  prefixIcon: IconButton(
-                    icon: HugeIcon(
-                      icon: HugeIcons.strokeRoundedFilterHorizontal,
-                      color: isDark ? Colors.grey[400] : Colors.grey[600],
-                      size: 18,
+      body: Consumer<ProductProvider>(
+        builder: (context, provider, child) {
+          final settled = !provider.isLoading && provider.stockProduct.isEmpty;
+          // A failed fetch leaves the list empty too, so the two are told
+          // apart here — "no stock" and "the server said no" need different
+          // screens.
+          final showErrorState = settled && provider.hasError;
+          final showEmptyState = settled && !provider.hasError;
+
+          return Stack(
+            children: [
+              // Sized to the full body (screen minus the app bar) so the
+              // empty state's illustration centers on the whole screen
+              // rather than just the space left under the search bar.
+              if (showEmptyState)
+                Positioned.fill(child: _buildEmptyState(provider)),
+              if (showErrorState)
+                Positioned.fill(child: _buildErrorState(provider)),
+              Column(
+                children: [
+                  
+                  MoboSearchFilterBar(
+                    title: 'Products',
+                    controller: _searchController,
+                    // The same capsule Transfers and Manufacturing Orders use,
+                    // so "N active" / "No filters applied" looks identical on
+                    // every list and follows the dark theme.
+                    leading: ActiveFiltersBadge(
+                      count: provider.activeFilters.length,
+                      theme: theme,
                     ),
-                    tooltip: 'Filter & Group By',
-                    onPressed: (){
-                      final provider = context.read<ProductProvider>();
-                      List<String> temporary = List.from(provider.activeFilters);
-                      showModalBottomSheet(context: context,
-                        useRootNavigator: false,
-                        isScrollControlled: true,
-                        backgroundColor: Colors.transparent,
-                        builder: (context)=>ProductFilterBottomSheet(provider: provider,temporaryList: temporary,productId: widget.id,)
+                    onSubmitted: (val) {
+                      // A new search starts at the first page of its results,
+                      // not at whichever page the old list was on.
+                      provider.fetchProductDetails(
+                        productId: widget.id,
+                        search: _searchController.text,
+                        reset: true,
                       );
-
                     },
-                  ),
-                  suffixIcon: _searchController.text.isNotEmpty
-                      ? IconButton(
-                    icon: Icon(
-                      Icons.clear,
-                      color: isDark ? Colors.grey[400] : Colors.grey,
-                      size: 20,
+                    onFilterPressed: () => _showFilterSheet(provider),
+                    trailing: PaginationControls(
+                      canGoToPreviousPage: provider.canGoPrevious,
+                      canGoToNextPage: provider.canGoNext,
+                      onPreviousPage: () =>
+                          provider.previousPage(id: widget.id),
+                      onNextPage: () => provider.nextPage(id: widget.id),
+                      paginationText: provider.paginationText,
+                      isDark: isDark,
+                      theme: Theme.of(context),
                     ),
-                    onPressed: () {
-                      _searchController.clear();
-
-                    },
-                  )
-                      : null,
-                  filled: true,
-                  fillColor: isDark ? Colors.grey[850] : Colors.white,
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                    borderSide: BorderSide.none,
                   ),
-                  focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                    borderSide: BorderSide(color: theme.primaryColor),
-                  ),
-                  contentPadding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 12,
-                  ),
-                  isDense: true,
-                ),
-                onChanged: (val){
-
-                },
-                onSubmitted: (val){
-                  profileProvider.fetchProductDetails(productId: widget.id,search: _searchController.text,);
-                },
+                  SizedBox(height: 10,),
+                  if (!showEmptyState && !showErrorState)
+                    Expanded(
+                      // Fades from the shimmer to the list instead of snapping.
+                      child: SmoothSwitcher(
+                        stage: provider.isLoading ? 'loading' : 'content',
+                        child: provider.isLoading
+                            ? ListShimmer.buildListShimmer(
+                                context,
+                                itemCount: 6,
+                                type: ShimmerType.product,
+                              )
+                            : RefreshIndicator(
+                                onRefresh: _onRefresh,
+                                child: ListView.builder(
+                                  // Pullable even when the cards do not fill the screen.
+                                  physics: const AlwaysScrollableScrollPhysics(),
+                                  itemCount: provider.stockProduct.length,
+                                  itemBuilder: (context, index) => Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 16,
+                                    ),
+                                    child: ProductCard(
+                                      item: provider.stockProduct[index],
+                                      onTap: () => _openProduct(
+                                        provider.stockProduct[index],
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                      ),
+                    ),
+                ],
               ),
-            ),
-          ),
+            ],
+          );
+        },
+      ),
+    );
+  }
 
-          SizedBox(height: 10,),
-          Consumer<ProductProvider>(
+  Widget _buildErrorState(ProductProvider provider) {
+    return UniversalErrorWidget(
+      error: provider.loadError ?? provider.errorMessage!,
+      onRetry: () => provider.fetchProductDetails(
+        reset: true,
+        search: _searchController.text,
+        productId: widget.id,
+      ),
+    );
+  }
 
-            builder: (context, provider ,child) {
-              return Padding(
-                padding: const EdgeInsets.only(left: 20),
-                child: Row(
-                  children: [
-
-                    Expanded(child:provider.activeFilters.isNotEmpty?Row(
-                      children: [
-                        Container(
-                          padding: EdgeInsets.symmetric(horizontal:10,vertical: 3),
-                          decoration: BoxDecoration(
-                              color: Colors.black,
-                              borderRadius: BorderRadius.circular(5)
-                          ),
-                          child: Text("${provider.activeFilters.length} Active",style: TextStyle(
-                              color: Colors.white
-                          ),),
-                        ),
-                        Spacer()
-                      ],
-                    ):Text("No filters applied",style: TextStyle(
-                        fontSize: 12
-                    ),)),
-                     Padding(
-                      padding: const EdgeInsets.only(right: 20),
-                      child: PaginationControls(
-                        canGoToPreviousPage: provider.canGoPrevious,
-                        canGoToNextPage: provider.canGoNext,
-                        onPreviousPage: () =>
-                            provider.previousPage(id: widget.id),
-                        onNextPage: () =>
-                            provider.nextPage(id: widget.id),
-                        paginationText: provider.paginationText,
-                        isDark:isDark ,
-                        theme: Theme.of(context),
-                      ),
-                    ),
-                  ],
-                ),
-              );
-            }
-          ),
-          SizedBox(height: 10,),
-          Consumer<ProductProvider>(
-
-            builder: (context, provider,child) {
-
-              if(provider.isLoading){
-                  return Expanded(
-                    child: ListShimmer.buildListShimmer(
-                      context,
-                      itemCount: 6,
-                      type: ShimmerType.product,
-                    ),
-                  );
-
-
-              }else if(provider.stockProduct.isNotEmpty){
-                return Expanded(child: 
-                  RefreshIndicator(
-                    onRefresh: _onRefresh,
-                    child: ListView.builder(
-
-                      itemCount: provider.stockProduct.length,
-                        itemBuilder: (context,index)=>Padding(
-
-                          padding: const EdgeInsets.symmetric(horizontal: 16),
-                          child: ProductCard(item: provider.stockProduct[index]),
-                        )),
-                  ),
-                );
-                
-              }
-
-              return Expanded(
-                child: LayoutBuilder(
-                  builder: (context, constraints) {
-                    return SingleChildScrollView(
-                      physics: const AlwaysScrollableScrollPhysics(),
-                      child: ConstrainedBox(
-                        constraints: BoxConstraints(
-                          minHeight: constraints.maxHeight,
-                        ),
-                        child: Column(
-                          children: [
-                            SizedBox(height: 50,),
-                            SizedBox(
-                                height: 180,
-                                child:  Lottie.asset('assets/lotties/empty ghost.json')
-                            ),
-                            const SizedBox(height: 16),
-                            Text(" Product  Not found found",),
-                            const SizedBox(height: 10),
-
-                            const SizedBox(height: 20),
-
-                            Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                OutlinedButton(
-                                  style: OutlinedButton.styleFrom(
-                                    minimumSize: Size(120, 40),
-
-                                    side:  BorderSide(
-                                      color: Colors.grey.shade400,
-                                      width: 0.5,
-                                    ),
-
-
-                                    backgroundColor: Colors.white,
-
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius:
-                                      BorderRadius.circular(
-                                        8,
-                                      ),
-
-
-                                    ),
-                                  ),
-                                  onPressed: ()  async{
-                                    provider.clearFilter();
-                                    _searchController.clear();
-
-                                    await  provider.fetchProductDetails(productId:widget.id,reset: true);
-                                  },
-                                  child: Row(
-                                    children: [
-                                      HugeIcon(icon: HugeIcons.strokeRoundedFilterRemove,size: 15,),
-                                      SizedBox(width: 10,),
-                                      Text(
-                                          "Clear Filters",
-                                          style: TextStyle(
-                                              color: primaryColor,
-                                              fontWeight: FontWeight.w600
-                                          )
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                                SizedBox(width: 20),
-
-                                ElevatedButton(
-                                  style: ElevatedButton.styleFrom(
-                                    minimumSize: Size(120, 40),
-
-                                    backgroundColor:
-                                    primaryColor,
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius:
-                                      BorderRadius.circular(
-                                        8,
-                                      ),
-                                    ),
-                                  ),
-                                  onPressed: ()async{
-                                    await provider.fetchProductDetails(reset: true,search: _searchController.text,productId: widget.id);
-                                  },
-                                  child: Row(
-                                    children: [
-                                      HugeIcon(icon:HugeIcons.strokeRoundedRefresh,size: 13,),
-                                      SizedBox(width: 10,),
-                                      Text(
-                                          "Retry",
-                                          style: TextStyle(
-                                              color: Colors.white
-                                          )
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ],
-                            ),
-
-                          ],
-                        ),
-
-                      ),
-                    );
-                  },
-                ),
-              );
-
-
-            }
-          )
-
-
-        ],
-      )
+  Widget _buildEmptyState(ProductProvider provider) {
+    final filtered = provider.activeFilters.isNotEmpty ||
+        _searchController.text.trim().isNotEmpty;
+    return ListEmptyState(
+      entityPlural: 'Products',
+      isFiltered: filtered,
+      onClearFilters: () async {
+        provider.clearFilter();
+        _searchController.clear();
+        await provider.fetchProductDetails(
+          productId: widget.id,
+          reset: true,
+          search: '',
+        );
+      },
+      onRetry: () => provider.fetchProductDetails(
+        reset: true,
+        search: _searchController.text,
+        productId: widget.id,
+      ),
     );
   }
 }

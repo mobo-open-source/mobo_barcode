@@ -2,7 +2,8 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:hugeicons/hugeicons.dart';
-import 'package:flutter_svg/flutter_svg.dart';
+import 'package:mobo_barcode/shared/widgets/mobo/mobo_logo_header.dart';
+import '../../../core/security/app_lock.dart';
 import '../../../core/services/biometric_service.dart';
 
 /// Full-screen lock overlay shown when the app requires biometric authentication
@@ -27,9 +28,16 @@ class _AppLockScreenState extends State<AppLockScreen> {
   @override
   void initState() {
     super.initState();
+    AppLock.isOpening = true;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _performAuthentication();
     });
+  }
+
+  @override
+  void dispose() {
+    AppLock.isOpening = false;
+    super.dispose();
   }
 
   Future<void> _performAuthentication() async {
@@ -41,22 +49,7 @@ class _AppLockScreenState extends State<AppLockScreen> {
     });
 
     try {
-      final isAvailable = await BiometricService.isBiometricAvailable();
-      if (!isAvailable) {
-        if (mounted) {
-          setState(() {
-            _isAuthenticating = false;
-            _authenticationFailed = true;
-            _errorMessage =
-                'Biometric authentication is not available on this device. Please disable biometric lock in settings.';
-          });
-        }
-        return;
-      }
-
-      final success = await BiometricService.authenticateWithBiometrics(
-        reason: 'Please authenticate to access the Mobo Expenses App',
-      );
+      final success = await BiometricService.unlock();
 
       if (mounted) {
         setState(() {
@@ -83,7 +76,7 @@ class _AppLockScreenState extends State<AppLockScreen> {
         setState(() {
           _isAuthenticating = false;
           _authenticationFailed = true;
-          _errorMessage = 'Authentication error: ${e.toString()}';
+          _errorMessage = 'Authentication failed. Please try again.';
         });
       }
     }
@@ -112,7 +105,7 @@ class _AppLockScreenState extends State<AppLockScreen> {
                   SafeArea(
                     child: Padding(
                       padding: const EdgeInsets.only(top: 68),
-                      child: _buildAppHeader(),
+                      child: const MoboLogoHeader(),
                     ),
                   ),
 
@@ -160,28 +153,6 @@ class _AppLockScreenState extends State<AppLockScreen> {
     );
   }
 
-  Widget _buildAppHeader() {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        Image.asset(
-          'assets/icons/Icon.png',
-          width: 50,
-          height: 50,
-          fit: BoxFit.contain,
-        ),
-        const SizedBox(width: 8),
-        const Text(
-          'mobo expenses',
-          style: TextStyle(
-            fontFamily: 'MyFont',
-            color: Colors.white,
-            fontSize: 28,
-          ),
-        ),
-      ],
-    );
-  }
 
   Widget _buildAuthHeader() {
     return Column(
@@ -273,8 +244,8 @@ class _AppLockScreenState extends State<AppLockScreen> {
               _performAuthentication();
             },
             style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.white,
-              foregroundColor: Colors.black,
+              backgroundColor: Colors.black,
+              foregroundColor: Colors.white,
               elevation: 0,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(12),
@@ -296,7 +267,7 @@ class _AppLockScreenState extends State<AppLockScreen> {
   Widget _buildInitialDisplay() {
     return Column(
       children: [
-        Icon(Icons.fingerprint, size: 48, color: Colors.white.withOpacity(0.8)),
+        Icon(Icons.fingerprint, size: 48, color: Colors.white.withValues(alpha: 0.8)),
         const SizedBox(height: 16),
         Text(
           'Touch sensor or use face unlock',

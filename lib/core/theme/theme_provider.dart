@@ -3,6 +3,23 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 /// Manages the application theme mode and persists the user's preference.
 class ThemeProvider extends ChangeNotifier {
+  bool _disposed = false;
+
+  /// Notifies listeners unless this object has already been disposed.
+  ///
+  /// Async work can outlive the widget that owns this notifier; calling
+  /// [notifyListeners] after dispose throws, so notifications go through here.
+  void _safeNotify() {
+    if (_disposed) return;
+    notifyListeners();
+  }
+
+  @override
+  void dispose() {
+    _disposed = true;
+    super.dispose();
+  }
+
   bool _isDarkMode = false;
 
   /// Whether dark mode is currently active.
@@ -18,7 +35,7 @@ class ThemeProvider extends ChangeNotifier {
   Future<void> _loadTheme() async {
     final prefs = await SharedPreferences.getInstance();
     _isDarkMode = prefs.getBool('dark_mode') ?? false;
-    notifyListeners();
+    _safeNotify();
   }
 
   /// Toggles between dark and light mode and persists the choice.
@@ -26,7 +43,7 @@ class ThemeProvider extends ChangeNotifier {
     _isDarkMode = !_isDarkMode;
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool('dark_mode', _isDarkMode);
-    notifyListeners();
+    _safeNotify();
   }
 
   /// Sets dark mode to [isDark] and persists the choice.
@@ -34,6 +51,6 @@ class ThemeProvider extends ChangeNotifier {
     _isDarkMode = isDark;
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool('dark_mode', _isDarkMode);
-    notifyListeners();
+    _safeNotify();
   }
 }

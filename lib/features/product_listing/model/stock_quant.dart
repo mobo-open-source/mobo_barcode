@@ -1,3 +1,5 @@
+import '../../../core/utils/base64_utils.dart';
+
 /// Represents a single Odoo stock.quant record with product, location, and quantity information.
 class StockQuant {
   final int? id;
@@ -24,6 +26,16 @@ class StockQuant {
     this.lotName,
     this.packageName,
   });
+
+  /// The base64 image in an `image_1920` value, or null. Odoo 20 sends the
+  /// field as a map (see [binaryFieldBase64]); the length and whitespace test
+  /// is for a `bin_size` read, which answers with a size such as "12.3 Kb".
+  static String? _imageOf(Object? value) {
+    final image = binaryFieldBase64(value);
+    return (image != null && image.length > 100 && !image.contains(' '))
+        ? image
+        : null;
+  }
 
   factory StockQuant.fromJson(Map<String, dynamic> json) {
     return StockQuant(
@@ -60,12 +72,7 @@ class StockQuant {
       availableQuantity: (json['available_quantity'] != null)
           ? (json['available_quantity'] as num).toDouble()
           : null,
-      image:
-      (json['image_1920'] is String &&
-          json['image_1920'].toString().length > 100 &&
-          !json['image_1920'].toString().contains(' '))
-          ? json['image_1920']
-          : null,
+      image: _imageOf(json['image_1920']),
       lotName: json['lot_id']!= false?json['lot_id'][1]:null,
       packageName: json["package_id"]!=false ?json["package_id"][1]:null,
     );

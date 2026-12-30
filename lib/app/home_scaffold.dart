@@ -3,6 +3,7 @@ import 'package:hugeicons/hugeicons.dart';
 import 'package:shimmer/shimmer.dart';
 import 'package:provider/provider.dart';
 
+import '../core/services/database_expiry_guard.dart';
 import '../core/services/odoo_session_manager.dart';
 import '../core/services/connectivity_service.dart';
 
@@ -17,8 +18,10 @@ import '../features/profile/providers/profile_provider.dart';
 import '../core/routing/page_transition.dart';
 import '../features/company/providers/company_provider.dart';
 import '../features/company/widgets/company_selector_widget.dart';
+import '../shared/widgets/dialogs/app_update_alert.dart';
 import '../shared/widgets/navigation/app_bottom_nav.dart';
 import '../shared/widgets/snackbars/custom_snackbar.dart';
+import 'package:mobo_barcode/core/theme/app_surfaces.dart';
 
 
 /// Main scaffold that hosts the bottom navigation and tab-switched pages.
@@ -32,7 +35,6 @@ class HomeScaffold extends StatefulWidget {
 class _HomeScaffoldState extends State<HomeScaffold>
     with WidgetsBindingObserver {
   bool _isStockUser = false;
-  bool _isLoadingSession = true;
 
   @override
   void initState() {
@@ -44,13 +46,11 @@ class _HomeScaffoldState extends State<HomeScaffold>
       if (mounted) {
         setState(() {
           _isStockUser = session?.isStockUser ?? false;
-          _isLoadingSession = false;
         });
       }
     });
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       await ReviewService().checkAndShowRating(context);
-      await ReviewService().printReviewStats();
     });
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -72,11 +72,21 @@ class _HomeScaffoldState extends State<HomeScaffold>
     super.didChangeAppLifecycleState(state);
     if (state == AppLifecycleState.resumed) {
       _validateSession();
+      _expireIfRevokedOnResume();
+      // A session left open can outlive its database's subscription. Signs
+      // out and says why if so; does nothing when the date cannot be read.
+      DatabaseExpiryGuard.onAppResumed();
       if (mounted) {
-        context.read<ProfileProvider>().fetchUserProfile(forceRefresh: true);
+        context.read<ProfileProvider>().fetchUserProfile();
       }
     }
   }
+
+  /// The session may have been ended in Odoo while the app was away
+  /// (Preferences → Devices → Log out); land on the server screen now rather
+  /// than at the next refresh. An unreachable server changes nothing.
+  Future<void> _expireIfRevokedOnResume() =>
+      OdooSessionManager.verifySession();
 
   Future<void> _validateSession() async {
     try {
@@ -93,7 +103,9 @@ class _HomeScaffoldState extends State<HomeScaffold>
           });
         }
       }
-    } catch (e) {}
+    } catch (_) {
+      // Offline or the server is down: keep showing what is already there.
+    }
   }
 
   int _index = 1;
@@ -126,7 +138,9 @@ class _HomeScaffoldState extends State<HomeScaffold>
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(body: _buildScreenWithAppBar(Container()));
+    return AppUpdateAlert(
+      child: Scaffold(body: _buildScreenWithAppBar(Container())),
+    );
   }
 
   Widget _buildScreenWithAppBar(Widget screen) {
@@ -137,10 +151,9 @@ class _HomeScaffoldState extends State<HomeScaffold>
         automaticallyImplyLeading: false,
         title: Text(
           _title,
-          style: TextStyle(
-            color: isDark ? Colors.white : Colors.black,
-            fontWeight: FontWeight.bold,
-            fontSize: 16,
+          style: Theme.of(context).textTheme.titleLarge?.copyWith(
+            fontWeight: FontWeight.w600,
+            color: isDark ? Colors.white : Colors.black87,
           ),
         ),
         actions: _index == 1 ? [] : _buildProfileActions(context),
@@ -150,19 +163,17 @@ class _HomeScaffoldState extends State<HomeScaffold>
         surfaceTintColor: Colors.transparent,
       ),
       body: _body,
-      bottomNavigationBar: SafeArea(
-        top: false,
-        child: AppBottomNav(
-          currentIndex: _index,
-          onTabSelected: (i) => setState(() => _index = i),
-          onScanPressed: () => setState(() => _index = 1),
-        ),
+      bottomNavigationBar: AppBottomNav(
+        currentIndex: _index,
+        onTabSelected: (i) => setState(() => _index = i),
+        onScanPressed: () => setState(() => _index = 1),
       ),
     );
   }
 
   List<Widget> _buildProfileActions(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final surfaces = context.surfaces;
 
     return [
       CompanySelectorWidget(
@@ -214,7 +225,7 @@ class _HomeScaffoldState extends State<HomeScaffold>
                               : Colors.grey[200]!,
                           child: Container(
                             decoration: BoxDecoration(
-                              color: isDark ? Colors.grey[800] : Colors.white,
+                              color: surfaces.card,
                               shape: BoxShape.circle,
                             ),
                           ),
@@ -231,7 +242,7 @@ class _HomeScaffoldState extends State<HomeScaffold>
                                 return CircleAvatar(
                                   radius: 16,
                                   backgroundColor:
-                                      isDark ? Colors.grey[700] : Colors.grey[300],
+                                      surfaces.cardMuted,
                                   child: HugeIcon(
                                     icon: HugeIcons.strokeRoundedUserCircle,
                                     size: 30,
@@ -247,10 +258,10 @@ class _HomeScaffoldState extends State<HomeScaffold>
                             key: const ValueKey('avatar_placeholder'),
                             radius: 16,
                             backgroundColor:
-                                isDark ? Colors.grey[800] : Colors.grey[300],
+                                surfaces.cardMuted,
                             child: HugeIcon(
                               icon: HugeIcons.strokeRoundedUserCircle,
-                              color: isDark ? Colors.white70 : Colors.black54,
+                              color: surfaces.textSecondary,
                               size: 18,
                             ),
                           )),
@@ -260,10 +271,8 @@ class _HomeScaffoldState extends State<HomeScaffold>
                   context,
                   dynamicRoute(context, const ProfileScreen()),
                 ).then((_) {
-                  if (mounted) {
-                    context.read<ProfileProvider>().fetchUserProfile(
-                      forceRefresh: true,
-                    );
+                  if (context.mounted) {
+                    context.read<ProfileProvider>().fetchUserProfile();
                   }
                 });
               },

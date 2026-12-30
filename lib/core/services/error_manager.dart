@@ -1,103 +1,170 @@
+import 'dart:async';
+import 'dart:io';
+
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import '../exceptions/odoo_error_mapper.dart';
 import 'connectivity_service.dart';
 
 /// Analyses raw exceptions and returns structured [ErrorInfo] for use in
 /// error-state widgets.
+///
+/// Most providers keep a failed load as `e.toString()` rather than the
+/// exception itself, so every check here works on the text as well as on the
+/// type. The order is deliberate: the specific Odoo failures (access, session,
+/// missing app) are tested before the network ones, because a Python
+/// traceback for an `AccessError` is long enough to contain almost any word.
 class ErrorManager {
   /// Inspects [error] and returns the most appropriate [ErrorInfo].
   static ErrorInfo analyzeError(Object error) {
-    final errorString = error.toString();
+    final text = error.toString();
+    final lower = text.toLowerCase();
 
-    if (_isModuleError(errorString)) {
-      return _createModuleError(errorString);
-    }
-
-    if (error is NoInternetException) {
+    if (error is NoInternetException ||
+        lower.contains('nointernetexception') ||
+        lower.contains('network is unreachable') ||
+        lower.contains('no internet')) {
       return ErrorInfo(
         type: ErrorType.network,
-        title: 'No Internet Connection',
-        message: 'Please check your Wi-Fi or mobile data and try again.',
+        title: "You're offline",
+        message: 'Check your Wi-Fi or mobile data, then tap Retry.',
         icon: Icons.wifi_off_rounded,
         color: Colors.blue.shade700,
       );
     }
 
-    if (error is ServerUnreachableException) {
-      return ErrorInfo(
-        type: ErrorType.network,
-        title: 'Server Unreachable',
-        message:
-            'Cannot connect to the server. Please check your network connection and server URL.',
-        icon: Icons.cloud_off_rounded,
-        color: Colors.orange.shade700,
-      );
-    }
-
-    if (_isAuthError(errorString)) {
+    if (_isAuthError(lower)) {
       return ErrorInfo(
         type: ErrorType.authentication,
-        title: 'Authentication Failed',
-        message:
-            'Your session has expired or credentials are invalid. Please sign in again.',
+        title: 'Session expired',
+        message: 'Please sign in again to continue.',
         icon: CupertinoIcons.lock,
         color: Colors.red.shade700,
       );
     }
 
-    if (_isAccessError(errorString)) {
+    if (_isAccessError(lower)) {
       return ErrorInfo(
         type: ErrorType.permission,
-        title: 'Access Denied',
+        title: 'Access denied',
         message:
-            'You don\'t have permission to access this feature. Please contact your administrator.',
+            "You don't have permission to view this. Ask your administrator "
+            'for access.',
         icon: Icons.block_rounded,
         color: Colors.red.shade700,
       );
     }
 
+    if (_isModuleError(lower)) {
+      return _createModuleError(text);
+    }
+
+    if (error is TimeoutException || _isTimeout(lower)) {
+      return ErrorInfo(
+        type: ErrorType.network,
+        title: 'Server is taking too long',
+        message:
+            'The connection is slow or the server is busy. Tap Retry to try '
+            'again.',
+        icon: Icons.hourglass_empty_rounded,
+        color: Colors.orange.shade700,
+      );
+    }
+
+    if (_isServerFault(lower)) {
+      return ErrorInfo(
+        type: ErrorType.server,
+        title: 'Server error',
+        message:
+            'The server ran into a problem. Tap Retry — if it keeps '
+            'happening, tell your administrator.',
+        icon: Icons.error_outline_rounded,
+        color: Colors.red.shade700,
+      );
+    }
+
+    if (error is ServerUnreachableException ||
+        error is SocketException ||
+        _isUnreachable(lower)) {
+      return ErrorInfo(
+        type: ErrorType.network,
+        title: "Can't reach the server",
+        message:
+            'Check that the server address is right and the server is up, '
+            'then tap Retry.',
+        icon: Icons.cloud_off_rounded,
+        color: Colors.orange.shade700,
+      );
+    }
+
     return ErrorInfo(
-      type: ErrorType.server,
-      title: 'Server Error',
-      message: OdooErrorMapper.toUserMessage(error),
+      type: ErrorType.general,
+      title: 'Something went wrong',
+      message: "We couldn't load this. Tap Retry to refresh.",
       icon: Icons.error_outline_rounded,
       color: Colors.red.shade700,
     );
   }
 
-  static bool _isModuleError(String error) {
-    final lowerError = error.toLowerCase();
-    return error.contains('KeyError') ||
-        lowerError.contains('data model') && lowerError.contains('not available') ||
-        lowerError.contains('missing module') ||
-        lowerError.contains('model') && lowerError.contains('not found') ||
-        lowerError.contains('model') && lowerError.contains('does not exist') ||
-        lowerError.contains('stock.') &&
-            (lowerError.contains('not') || lowerError.contains('error')) ||
-        lowerError.contains('product.') &&
-            (lowerError.contains('not') || lowerError.contains('error')) ||
-        lowerError.contains('module') && lowerError.contains('not installed') ||
-        lowerError.contains('app') && lowerError.contains('not installed') ||
-        lowerError.contains('404') &&
-            (lowerError.contains('stock') || lowerError.contains('product')) ||
-        lowerError.contains('required app') ||
-        lowerError.contains('required module');
-  }
+  static bool _isTimeout(String lower) =>
+      lower.contains('timeoutexception') ||
+      lower.contains('timed out') ||
+      lower.contains('timeout');
 
-  static bool _isAuthError(String error) {
-    final lowerError = error.toLowerCase();
-    return lowerError.contains('authentication') ||
-        lowerError.contains('session') && lowerError.contains('invalid') ||
-        lowerError.contains('uid') && lowerError.contains('context');
-  }
+  static bool _isUnreachable(String lower) =>
+      lower.contains('serverunreachableexception') ||
+      lower.contains('socketexception') ||
+      lower.contains('failed host lookup') ||
+      lower.contains('connection refused') ||
+      lower.contains('connection reset') ||
+      lower.contains('connection closed') ||
+      lower.contains('clientexception') ||
+      lower.contains('handshakeexception');
 
-  static bool _isAccessError(String error) {
-    final lowerError = error.toLowerCase();
-    return lowerError.contains('access denied') ||
-        lowerError.contains('accesserror') ||
-        lowerError.contains('permission') && lowerError.contains('denied');
-  }
+  /// The server answered, but with a failure of its own: a 5xx, or a 404 for
+  /// something the app expects to exist (a werkzeug `NotFound`). Tested before
+  /// [_isUnreachable] because the http package reports a 502 as a
+  /// `ClientException`, which would otherwise read as "can't connect".
+  static bool _isServerFault(String lower) =>
+      lower.contains('internal server error') ||
+      lower.contains('bad gateway') ||
+      lower.contains('service unavailable') ||
+      lower.contains('gateway timeout') ||
+      lower.contains('werkzeug.exceptions.notfound') ||
+      lower.contains('404 not found') ||
+      RegExp(r'(status( ?code)?|http)\D{0,3}5\d\d').hasMatch(lower);
+
+  /// A `KeyError` on a model name, or Odoo's own "model not found" wording —
+  /// the two ways a server missing an app answers a call for its models.
+  ///
+  /// Kept to explicit phrases: a bare "model" + "does not exist" would also
+  /// match `MissingError: Record does not exist`, whose traceback runs through
+  /// `odoo/models.py`.
+  static bool _isModuleError(String lower) =>
+      RegExp(r"keyerror: '[a-z0-9_.]+'").hasMatch(lower) ||
+      RegExp(r'''(model|object) ['"]?[a-z0-9_.]+['"]? (does not|doesn't) exist''')
+          .hasMatch(lower) ||
+      (lower.contains('data model') && lower.contains('not available')) ||
+      lower.contains('model not found') ||
+      lower.contains('unknown model') ||
+      lower.contains('missing module') ||
+      lower.contains('required app') ||
+      lower.contains('required module') ||
+      (lower.contains('module') && lower.contains('not installed')) ||
+      (lower.contains('app') && lower.contains('not installed'));
+
+  static bool _isAuthError(String lower) =>
+      lower.contains('session expired') ||
+      lower.contains('sessionexpired') ||
+      lower.contains('unauthorized') ||
+      lower.contains('authentication') ||
+      (lower.contains('session') && lower.contains('invalid')) ||
+      (lower.contains('uid') && lower.contains('context'));
+
+  static bool _isAccessError(String lower) =>
+      lower.contains('access denied') ||
+      lower.contains('accesserror') ||
+      lower.contains('not allowed to access') ||
+      (lower.contains('permission') && lower.contains('denied'));
 
   static ErrorInfo _createModuleError(String errorString) {
     String? modelName;
@@ -148,20 +215,19 @@ class ErrorManager {
       }
     }
 
-    final displayModuleName = moduleName ?? 'Required Module';
-    final displayModelName = modelName ?? 'a required data model';
+    final knownModule = moduleName != null && moduleName != 'Unknown Module';
 
     return ErrorInfo(
       type: ErrorType.moduleNotInstalled,
-      title: 'Module Not Installed',
-      message:
-          'Missing Module: The "$displayModelName" data model is not available.\n\n'
-          '📦 Required App: $displayModuleName\n'
-          'This feature needs the "$displayModuleName" app to be installed on your Odoo server.\n\n'
-          'Please contact your administrator to install the required app.',
+      title: 'App not installed',
+      message: knownModule
+          ? 'This needs the "$moduleName" app, which isn\'t installed on '
+              'your Odoo server. Ask your administrator to install it.'
+          : 'This needs an app that isn\'t installed on your Odoo server. '
+              'Ask your administrator to install it.',
       icon: Icons.extension_off_rounded,
       color: Colors.orange.shade700,
-      moduleName: displayModuleName,
+      moduleName: moduleName ?? 'Required Module',
       modelName: modelName,
     );
   }
@@ -192,7 +258,7 @@ class ErrorInfo {
   /// Short title for display in error widgets.
   final String title;
 
-  /// Detailed user-facing message.
+  /// One-or-two-sentence, user-facing explanation and next step.
   final String message;
 
   /// Icon representing the error category.

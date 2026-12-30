@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:mobo_barcode/shared/widgets/mobo/mobo_logo_header.dart';
 import 'dart:async';
 import 'dart:math' as math;
 
@@ -43,8 +43,8 @@ class LoginLayout extends StatelessWidget {
                 fit: BoxFit.cover,
                 colorFilter: ColorFilter.mode(
                   isDark
-                      ? Colors.black.withOpacity(1)
-                      : Colors.white.withOpacity(1),
+                      ? Colors.black.withValues(alpha: 1)
+                      : Colors.white.withValues(alpha: 1),
                   BlendMode.dstATop,
                 ),
               ),
@@ -59,7 +59,7 @@ class LoginLayout extends StatelessWidget {
                 SafeArea(
                   child: Padding(
                     padding: const EdgeInsets.only(top: 68),
-                    child: _buildAppHeader(),
+                    child: const MoboLogoHeader(),
                   ),
                 ),
 
@@ -129,31 +129,8 @@ class LoginLayout extends StatelessWidget {
           },
         ),
 
-        if (backButton != null) backButton!,
+        ?backButton,
       ]),
-    );
-  }
-
-  Widget _buildAppHeader() {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        Image.asset(
-          'assets/images/barcode-app-removebg.png',
-          width: 80,
-          height: 80,
-          fit: BoxFit.contain,
-        ),
-        const SizedBox(width: 8),
-        const Text(
-          'mobo barcode',
-          style: TextStyle(
-            fontFamily: 'MyFont',
-            color: Colors.white,
-            fontSize: 28,
-          ),
-        ),
-      ],
     );
   }
 
@@ -281,7 +258,7 @@ class LoginTextField extends StatelessWidget {
         hintStyle: GoogleFonts.manrope(
             fontSize: 14,
             fontWeight: FontWeight.w400,
-            color: Colors.black.withOpacity(.4)),
+            color: Colors.black.withValues(alpha: .4)),
         prefixIcon: Padding(
           padding: const EdgeInsets.all(15),
           child: prefixIcon,
@@ -409,14 +386,14 @@ class _LoginDropdownFieldState extends State<LoginDropdownField> {
                 elevation: 12.0,
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(12),
-                shadowColor: Colors.black.withOpacity(0.2),
+                shadowColor: Colors.black.withValues(alpha: 0.2),
                 child: Container(
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(
                       color: isDark
-                          ? Colors.white.withOpacity(0.1)
-                          : Colors.black.withOpacity(0.1),
+                          ? Colors.white.withValues(alpha: 0.1)
+                          : Colors.black.withValues(alpha: 0.1),
                       width: 1,
                     ),
                   ),
@@ -562,7 +539,7 @@ class _LoginDropdownFieldState extends State<LoginDropdownField> {
                     fontSize: 14,
                     fontWeight: FontWeight.w400,
                     color: (effectiveValue == null || effectiveValue.isEmpty)
-                        ? Colors.black.withOpacity(.4)
+                        ? Colors.black.withValues(alpha: .4)
                         : Colors.black,
                   ),
                 ),
@@ -589,8 +566,12 @@ class LoginErrorDisplay extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      height: 40,
+    // A minimum rather than a fixed height: 40px keeps the sign-in button in
+    // the same place when there is no error, but a two- or three-line message
+    // (the network and server-configuration ones) has to be able to grow
+    // instead of overflowing the row.
+    return ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 40),
       child: AnimatedSwitcher(
         duration: const Duration(milliseconds: 320),
         switchInCurve: Curves.easeOut,
@@ -618,6 +599,40 @@ class LoginErrorDisplay extends StatelessWidget {
           ),
         )
             : const SizedBox.shrink(),
+      ),
+    );
+  }
+}
+
+/// Warns that the password travels unencrypted when [protocol] is `http://`.
+/// Takes no space for `https://`.
+class LoginInsecureProtocolNote extends StatelessWidget {
+  /// The protocol the server is reached over, or an address starting with it.
+  final String protocol;
+
+  const LoginInsecureProtocolNote({super.key, required this.protocol});
+
+  @override
+  Widget build(BuildContext context) {
+    if (!protocol.startsWith('http://')) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Row(
+        children: [
+          const Icon(Icons.lock_open, color: Colors.white, size: 18),
+          const SizedBox(width: 6),
+          Expanded(
+            child: Text(
+              'http:// is not encrypted: others on the network can read your '
+              'password. Use https:// if the server supports it.',
+              style: GoogleFonts.manrope(
+                color: Colors.white,
+                fontSize: 12,
+                fontWeight: FontWeight.w400,
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -749,7 +764,7 @@ class _LoginUrlTextFieldState extends State<LoginUrlTextField> {
 
     await Future.delayed(const Duration(milliseconds: 250));
 
-    if (!mounted) return;
+    if (!context.mounted) return;
     _openProtocolMenu(context);
   }
 
@@ -818,7 +833,7 @@ class _LoginUrlTextFieldState extends State<LoginUrlTextField> {
         hintStyle: GoogleFonts.manrope(
             fontSize: 14,
             fontWeight: FontWeight.w400,
-            color: Colors.black.withOpacity(.4)),
+            color: Colors.black.withValues(alpha: .4)),
         prefixIcon: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -834,7 +849,7 @@ class _LoginUrlTextFieldState extends State<LoginUrlTextField> {
               decoration: BoxDecoration(
                 border: Border(
                   right: BorderSide(
-                    color: Colors.black.withOpacity(0.2),
+                    color: Colors.black.withValues(alpha: 0.2),
                     width: 1,
                   ),
                 ),
@@ -946,7 +961,7 @@ class LoginButton extends StatelessWidget {
         style: ElevatedButton.styleFrom(
           backgroundColor: Colors.black,
           foregroundColor: Colors.white,
-          disabledBackgroundColor: Colors.black.withOpacity(.2),
+          disabledBackgroundColor: Colors.black.withValues(alpha: .2),
           disabledForegroundColor: Colors.white,
           overlayColor: Colors.transparent,
           surfaceTintColor: Colors.transparent,

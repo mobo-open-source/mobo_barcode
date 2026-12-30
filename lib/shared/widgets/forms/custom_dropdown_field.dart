@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:mobo_barcode/core/theme/app_surfaces.dart';
 
 /// A labeled dropdown form field with consistent Mobo Barcode styling for light and dark themes.
 class CustomDropdownField extends StatelessWidget {
@@ -40,7 +41,7 @@ class CustomDropdownField extends StatelessWidget {
         ),
         const SizedBox(height: 8),
         DropdownButtonFormField<String>(
-          value: value,
+          initialValue: value,
           isExpanded: true,
           hint: hintText != null
               ? Text(
@@ -59,7 +60,9 @@ class CustomDropdownField extends StatelessWidget {
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
               borderSide: BorderSide(
-                color: showBorder ? _getBorderColor() : Colors.transparent,
+                color: showBorder
+                    ? _getBorderColor(context)
+                    : Colors.transparent,
                 width: showBorder ? 2 : 0,
               ),
             ),
@@ -73,14 +76,14 @@ class CustomDropdownField extends StatelessWidget {
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
               borderSide: BorderSide(
-                color: showBorder ? _getBorderColor() : Colors.transparent,
+                color: showBorder
+                    ? _getBorderColor(context)
+                    : Colors.transparent,
                 width: showBorder ? 2 : 0,
               ),
             ),
             filled: true,
-            fillColor: isDark
-                ? const Color(0xFF2A2A2A)
-                : const Color(0xffF8FAFB),
+            fillColor: context.surfaces.inputFill,
             labelStyle: TextStyle(
               fontFamily: GoogleFonts.manrope(
                 fontWeight: FontWeight.w400,
@@ -94,7 +97,7 @@ class CustomDropdownField extends StatelessWidget {
             ).fontFamily,
             color: isDark ? Colors.white70 : const Color(0xff000000),
           ),
-          dropdownColor: isDark ? const Color(0xFF2A2A2A) : Colors.white,
+          dropdownColor: context.surfaces.card,
           items: items,
           onChanged: onChanged,
           validator: validator,
@@ -103,7 +106,7 @@ class CustomDropdownField extends StatelessWidget {
     );
   }
 
-  Color _getBorderColor() {
-    return isDark ? Colors.grey[700]! : Colors.grey[400]!;
+  Color _getBorderColor(BuildContext context) {
+    return context.surfaces.borderStrong;
   }
 }

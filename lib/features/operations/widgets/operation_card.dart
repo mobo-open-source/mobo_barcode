@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:mobo_barcode/core/theme/app_surfaces.dart';
 import '../models/picking_type_model.dart';
 
 /// A card widget that displays a single [PickingType] (e.g. Receipts, Delivery
@@ -11,6 +12,11 @@ class OperationCard extends StatelessWidget {
   /// Called when the user taps the card.
   final VoidCallback onTap;
 
+  /// How tall a card is at least. The loading placeholders of the Operations
+  /// screen are this tall too, so the cards take their places without the list
+  /// changing size.
+  static const double height = 84;
+
   const OperationCard({
     super.key,
     required this.pickingType,
@@ -20,26 +26,32 @@ class OperationCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final surfaces = context.surfaces;
 
     final operationInfo = _getOperationInfo(pickingType.code, theme);
 
     return Container(
       margin: const EdgeInsets.only(bottom: 8),
+      constraints: const BoxConstraints(minHeight: height),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: Colors.grey.shade200,
-          width: 1,
-        ),
+        color: surfaces.card,
+        borderRadius: BorderRadius.circular(15),
+        // No outline: the card lifts off the page with a soft shadow instead.
+        boxShadow: [
+          BoxShadow(
+            color: surfaces.shadow,
+            blurRadius: 14,
+            offset: const Offset(0, 4),
+          ),
+        ],
       ),
       child: Material(
         type: MaterialType.transparency,
         child: InkWell(
           onTap: onTap,
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(18),
           child: Padding(
-            padding: const EdgeInsets.all(12),
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
             child: Row(
               children: [
                 Expanded(
@@ -50,47 +62,62 @@ class OperationCard extends StatelessWidget {
                         pickingType.name,
                         style: theme.textTheme.titleMedium?.copyWith(
                           fontWeight: FontWeight.w600,
-                          fontSize: 15,
+                          fontSize: 16,
+                          color: surfaces.textPrimary,
                         ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
-                      const SizedBox(height: 2),
+                      const SizedBox(height: 4),
                       Text(
                         pickingType.warehouseName.toString(),
                         style: theme.textTheme.bodySmall?.copyWith(
-                          color: theme.textTheme.bodySmall?.color?.withOpacity(
-                            0.6,
-                          ),
+                          fontSize: 13,
+                          color: surfaces.textSecondary,
                         ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                       ),
                     ],
                   ),
                 ),
+                const SizedBox(width: 12),
 
-                if (pickingType.count > 0)
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 4,
-                    ),
-                    decoration: BoxDecoration(
-                      color: operationInfo.color.withOpacity(0.15),
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    child: Text(
-                      '${pickingType.count}',
-                      style: theme.textTheme.labelMedium?.copyWith(
-                        color: operationInfo.color,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  )
-                else
-                  Icon(
-                    Icons.chevron_right_rounded,
-                    color: theme.colorScheme.outline,
-                  ),
+                // The count changes as work is done; it fades to its new value
+                // rather than snapping, and to the chevron when it reaches none.
+                AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 250),
+                  switchInCurve: Curves.easeOut,
+                  switchOutCurve: Curves.easeIn,
+                  child: pickingType.count > 0
+                      ? Container(
+                          key: ValueKey('count-${pickingType.count}'),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 5,
+                          ),
+                          decoration: BoxDecoration(
+                            color: operationInfo.color.withValues(
+                              alpha: theme.brightness == Brightness.dark
+                                  ? 0.22
+                                  : 0.15,
+                            ),
+                            borderRadius: BorderRadius.circular(20),
+                          ),
+                          child: Text(
+                            '${pickingType.count}',
+                            style: theme.textTheme.labelMedium?.copyWith(
+                              color: operationInfo.color,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        )
+                      : Icon(
+                          Icons.chevron_right_rounded,
+                          key: const ValueKey('chevron'),
+                          color: surfaces.iconMuted,
+                        ),
+                ),
               ],
             ),
           ),
@@ -101,6 +128,7 @@ class OperationCard extends StatelessWidget {
 
   _OperationInfo _getOperationInfo(String code, ThemeData theme) {
     final cs = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
 
     switch (code) {
       case 'incoming':
@@ -118,7 +146,7 @@ class OperationCard extends StatelessWidget {
       case 'mrp_operation':
         return _OperationInfo(
           icon: Icons.precision_manufacturing_rounded,
-          color: Colors.deepOrange,
+          color: isDark ? Colors.deepOrange.shade300 : Colors.deepOrange,
         );
 
       default:
@@ -130,6 +158,7 @@ class OperationCard extends StatelessWidget {
   }
 }
 
+/// The icon and colour of a kind of operation.
 class _OperationInfo {
   final IconData icon;
   final Color color;

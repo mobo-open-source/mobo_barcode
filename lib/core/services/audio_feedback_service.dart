@@ -35,7 +35,8 @@ class AudioFeedbackService {
       await _players['notify']?.setSource(AssetSource('audio/notify.mp3'));
 
       _isInitialized = true;
-    } catch (e) {
+    } catch (_) {
+      // Without sound, the vibration and the message still answer a scan.
     }
   }
 
@@ -62,7 +63,8 @@ class AudioFeedbackService {
       if (player == null) return;
       await player.stop();
       await player.resume();
-    } catch (e) {
+    } catch (_) {
+      // A scan is not held up by a sound that will not play.
     }
   }
 

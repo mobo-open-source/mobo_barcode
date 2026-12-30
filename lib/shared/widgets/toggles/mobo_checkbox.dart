@@ -15,6 +15,9 @@ class MoboCheckbox extends StatefulWidget {
   final ValueChanged<bool>? onChanged;
   final double size;
   final double radius;
+  final Color? disabledBorderColor;
+  final Color? disabledFillColor;
+  final double borderWidth;
 
   const MoboCheckbox({
     super.key,
@@ -22,6 +25,9 @@ class MoboCheckbox extends StatefulWidget {
     required this.onChanged,
     this.size = 22,
     this.radius = 6,
+    this.disabledBorderColor,
+    this.disabledFillColor,
+    this.borderWidth = 2,
   });
 
   @override
@@ -40,9 +46,7 @@ class _MoboCheckboxState extends State<MoboCheckbox> {
       onEnter: (_) => setState(() => _hovering = true),
       onExit: (_) => setState(() => _hovering = false),
       child: GestureDetector(
-        onTap: isDisabled
-            ? null
-            : () => widget.onChanged!(!widget.value),
+        onTap: isDisabled ? null : () => widget.onChanged!(!widget.value),
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 150),
           curve: Curves.easeInOut,
@@ -51,25 +55,24 @@ class _MoboCheckboxState extends State<MoboCheckbox> {
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(widget.radius),
             border: Border.all(
-              color: primary,
-              width: 2,
+              color: isDisabled
+                  ? (widget.disabledBorderColor ?? primary)
+                  : primary,
+              width: widget.borderWidth,
             ),
             color: widget.value
-                ? primary
-                : (_hovering
-                ? primary.withOpacity(0.10)
-                : Colors.transparent),
+                ? (isDisabled ? (widget.disabledFillColor ?? primary) : primary)
+                : (_hovering ? primary.withValues(alpha: 0.10) : Colors.transparent),
           ),
           child: widget.value
-              ? const Icon(
-            Icons.check_rounded,
-            size: 14,
-            color: Colors.white,
-          )
+              ? Icon(
+                  Icons.check_rounded,
+                  size: widget.size * 0.65,
+                  color: Colors.white,
+                )
               : null,
         ),
       ),
     );
   }
 }
-

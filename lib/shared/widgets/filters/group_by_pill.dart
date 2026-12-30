@@ -12,28 +12,30 @@ class GroupByPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // The twin of ActiveFiltersBadge beside it: same height, same fill, same
+    // type, and fully rounded ends so the two read as one pair of capsules.
     final isDark = theme.brightness == Brightness.dark;
+    final fill = isDark ? Colors.white : Colors.black;
+    final onFill = isDark ? Colors.black : Colors.white;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-      decoration: BoxDecoration(
-        color: isDark ? Colors.white70 : Colors.black,
-        borderRadius: BorderRadius.circular(12),
+      height: 36,
+      padding: const EdgeInsets.symmetric(horizontal: 14),
+      decoration: ShapeDecoration(
+        color: fill,
+        shape: const StadiumBorder(),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          Icon(
-            Icons.layers_outlined,
-            size: 14,
-            color: isDark ? Colors.black : Colors.white,
-          ),
-          const SizedBox(width: 4),
+          Icon(Icons.layers_outlined, size: 16, color: onFill),
+          const SizedBox(width: 6),
           Text(
-            '$label',
+            label,
             style: TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.w500,
-              color: isDark ? Colors.black : Colors.white,
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
+              color: onFill,
             ),
           ),
         ],
