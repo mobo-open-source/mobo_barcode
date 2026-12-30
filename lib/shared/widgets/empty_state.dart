@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:lottie/lottie.dart';
+import 'package:mobo_barcode/core/theme/app_surfaces.dart';
 
 /// A reusable empty-state placeholder that displays an illustration (Lottie or icon), title, optional subtitle, and an optional action button.
 class EmptyState extends StatelessWidget {
@@ -25,7 +26,7 @@ class EmptyState extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
+    final surfaces = context.surfaces;
 
     Widget illustration;
     if (lottieAsset != null && lottieAsset!.isNotEmpty) {
@@ -39,7 +40,7 @@ class EmptyState extends StatelessWidget {
           return Icon(
             icon ?? Icons.inbox_outlined,
             size: 96,
-            color: isDark ? Colors.grey[600] : Colors.grey[400],
+            color: surfaces.iconMuted,
           );
         },
       );
@@ -47,7 +48,7 @@ class EmptyState extends StatelessWidget {
       illustration = Icon(
         icon ?? Icons.inbox_outlined,
         size: 96,
-        color: isDark ? Colors.grey[600] : Colors.grey[400],
+        color: surfaces.iconMuted,
       );
     }
 
@@ -72,7 +73,7 @@ class EmptyState extends StatelessWidget {
                 subtitle!,
                 textAlign: TextAlign.center,
                 style: theme.textTheme.bodyMedium?.copyWith(
-                  color: isDark ? Colors.grey[400] : Colors.grey[600],
+                  color: surfaces.textSecondary,
                 ),
               ),
             ],
@@ -82,9 +83,7 @@ class EmptyState extends StatelessWidget {
                 onPressed: onAction,
                 style: OutlinedButton.styleFrom(
                   foregroundColor: theme.colorScheme.primary,
-                  side: BorderSide(
-                    color: theme.colorScheme.primary.withOpacity(0.4),
-                  ),
+                  side: BorderSide(color: theme.colorScheme.primary),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(10),
                   ),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:loading_animation_widget/loading_animation_widget.dart';
+import 'package:mobo_barcode/core/theme/app_surfaces.dart';
 
 /// A shared, flexible loading widget inspired by the loading patterns used in sales_app1.
 ///
@@ -47,6 +48,7 @@ class LoadingWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
+    final surfaces = context.surfaces;
     final resolvedColor = color ?? theme.primaryColor;
 
     final loader = _buildLoader(resolvedColor, isDark);
@@ -60,14 +62,16 @@ class LoadingWidget extends StatelessWidget {
           label: 'Loading overlay',
           child: ModalBarrier(
             dismissible: barrierDismissible,
-            color: Colors.black.withOpacity(0.2),
+            color: Colors.black.withValues(alpha: 0.2),
           ),
         ),
         Center(
           child: Card(
-            color: isDark ? const Color(0xFF1E1E1E) : Colors.white,
+            color: surfaces.dialog,
             elevation: 8,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(14),
+            ),
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 22),
               child: Column(
@@ -120,20 +124,27 @@ class LoadingWidget extends StatelessWidget {
 
   Widget _buildAnimated(Color resolvedColor, bool isDark) {
     if (reduceMotion) {
-      return Icon(Icons.hourglass_empty_rounded, color: resolvedColor, size: size);
+      return Icon(
+        Icons.hourglass_empty_rounded,
+        color: resolvedColor,
+        size: size,
+      );
     }
 
     switch (variant) {
       case LoadingVariant.fourRotatingDots:
-        return LoadingAnimationWidget.fourRotatingDots(color: resolvedColor, size: size);
+        return LoadingAnimationWidget.fourRotatingDots(
+          color: resolvedColor,
+          size: size,
+        );
       case LoadingVariant.staggeredDots:
-        return LoadingAnimationWidget.staggeredDotsWave(color: resolvedColor, size: size);
+        return LoadingAnimationWidget.staggeredDotsWave(
+          color: resolvedColor,
+          size: size,
+        );
     }
   }
 }
 
 /// Supported animation variants for LoadingWidget
-enum LoadingVariant {
-  staggeredDots,
-  fourRotatingDots,
-}
+enum LoadingVariant { staggeredDots, fourRotatingDots }

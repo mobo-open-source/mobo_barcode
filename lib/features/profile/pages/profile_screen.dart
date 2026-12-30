@@ -6,13 +6,15 @@ import 'package:mobo_barcode/features/profile/pages/profile_detail_screen.dart';
 import 'package:shimmer/shimmer.dart';
 import 'package:provider/provider.dart';
 import '../../../shared/widgets/snackbars/custom_snackbar.dart';
+import '../../../core/exceptions/odoo_error_mapper.dart';
 import '../../../core/providers/logout_view_model.dart';
+import '../../../core/security/app_lock.dart';
 import '../providers/profile_provider.dart';
 import '../../settings/pages/settings_screen.dart';
-import '../../../shared/widgets/action_tile.dart';
-import '../../../shared/widgets/connection_status_widget.dart';
+import '../../../shared/widgets/errors/universal_error_widget.dart';
 import '../widgets/profile_header_card.dart';
 import '../widgets/switch_account_widget.dart';
+import 'package:mobo_barcode/core/theme/app_surfaces.dart';
 /// The main profile page showing the user's avatar, account details, and navigation to settings and account actions.
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -34,10 +36,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   Future<void> _pickImageFromSource(ImageSource source) async {
     try {
-      final picked = await _picker.pickImage(
-        source: source,
-        imageQuality: 80,
-        maxWidth: 600,
+      final picked = await AppLock.errand(
+        () => _picker.pickImage(
+          source: source,
+          imageQuality: 80,
+          maxWidth: 600,
+        ),
       );
       if (picked == null || !mounted) return;
 
@@ -60,7 +64,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
         CustomSnackbar.show(
           context: context,
           title: 'Error',
-          message: 'Failed to update image: $e',
+          // The server's own reason rather than the raw exception, whose
+          // toString() is Odoo's error map with the full traceback in it.
+          message: OdooErrorMapper.toUserMessage(e),
           type: SnackbarType.error,
         );
       }
@@ -68,13 +74,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   void _showImageSourceActionSheet() {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final surfaces = context.surfaces;
     showModalBottomSheet(
       context: context,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
       ),
-      backgroundColor: isDark ? Colors.grey[900] : Colors.white,
+      backgroundColor: surfaces.dialog,
       builder: (context) => Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -84,7 +90,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             height: 4,
             margin: const EdgeInsets.only(bottom: 12),
             decoration: BoxDecoration(
-              color: isDark ? Colors.grey[700] : Colors.grey[300],
+              color: surfaces.borderStrong,
               borderRadius: BorderRadius.circular(2),
             ),
           ),
@@ -100,10 +106,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   HugeIcon(
                    icon:  HugeIcons.strokeRoundedCamera02,
                     size: 24,
-                    color: isDark ? Colors.white : Colors.black87,
+                    color: surfaces.textPrimary,
                   ),
                   const SizedBox(width: 16),
-                  const Text('Take Photo', style: TextStyle(fontSize: 16)),
+                  Text(
+                    'Take Photo',
+                    style: TextStyle(fontSize: 16, color: surfaces.textPrimary),
+                  ),
                 ],
               ),
             ),
@@ -111,7 +120,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           Divider(
             height: 1,
             thickness: 1,
-            color: isDark ? Colors.grey[800] : Colors.grey[200],
+            color: surfaces.divider,
           ),
           InkWell(
             onTap: () {
@@ -125,12 +134,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   HugeIcon(
                   icon:   HugeIcons.strokeRoundedImageCrop,
                     size: 24,
-                    color: isDark ? Colors.white : Colors.black87,
+                    color: surfaces.textPrimary,
                   ),
                   const SizedBox(width: 16),
-                  const Text(
+                  Text(
                     'Choose from Gallery',
-                    style: TextStyle(fontSize: 16),
+                    style: TextStyle(fontSize: 16, color: surfaces.textPrimary),
                   ),
                 ],
               ),
@@ -144,7 +153,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final theme = Theme.of(context);
+    final surfaces = context.surfaces;
     double rs(double size) {
       final w = MediaQuery.of(context).size.width;
       final scale = (w / 390.0).clamp(0.85, 1.2);
@@ -153,11 +163,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
     return Scaffold(
       appBar: AppBar(
+        // Title right beside the back arrow: the 48px button with no extra
+        // leading width or title spacing.
+        leadingWidth: 48,
+        titleSpacing: 0,
         title: Text(
           'Configuration',
           style: TextStyle(
             fontWeight: FontWeight.bold,
-            color: isDark ? Colors.white : Colors.black,
+            color: surfaces.textPrimary,
             fontSize: rs(22),
           ),
         ),
@@ -165,27 +179,28 @@ class _ProfileScreenState extends State<ProfileScreen> {
           onPressed: () => Navigator.of(context).pop(),
           icon: HugeIcon(
             icon:HugeIcons.strokeRoundedArrowLeft01,
-            color: isDark ? Colors.white : Colors.black,
+            color: surfaces.textPrimary,
           ),
         ),
-        backgroundColor: isDark ? Colors.grey[900] : Colors.white,
+        backgroundColor: theme.scaffoldBackgroundColor,
+        surfaceTintColor: theme.scaffoldBackgroundColor,
       ),
-      backgroundColor: isDark ? Colors.grey[900] : Colors.white,
+      backgroundColor: theme.scaffoldBackgroundColor,
       body: Consumer<ProfileProvider>(
         builder: (context, provider, child) {
           if (provider.isLoading && provider.hasInternet) {
-            return _buildLoadingShimmer(isDark);
+            return _buildLoadingShimmer(context);
           }
 
           if (provider.userData == null) {
-            return ConnectionStatusWidget(
-              serverUnreachable: true,
-              onRetry: () => provider.fetchUserProfile(forceRefresh: true),
+            return UniversalErrorWidget(
+              error: provider.loadFailure,
+              onRetry: () => provider.fetchUserProfile(),
             );
           }
 
           return RefreshIndicator(
-            onRefresh: () => provider.fetchUserProfile(forceRefresh: true),
+            onRefresh: () => provider.fetchUserProfile(),
             child: SingleChildScrollView(
               physics: const AlwaysScrollableScrollPhysics(),
               child: Column(
@@ -228,79 +243,113 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   Widget _buildQuickActionsSection(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final cardColor = isDark ? Colors.grey[900] : Colors.white;
+    final cardColor = isDark ? Colors.grey[850] : Colors.white;
+    final dividerColor = isDark ? Colors.grey[800]! : Colors.grey[200]!;
+    final subtitleColor = isDark ? Colors.grey[400]! : Colors.grey[600]!;
 
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 20),
       decoration: BoxDecoration(
         color: cardColor,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: isDark
-              ? Colors.white.withOpacity(0.08)
-              : Colors.black.withOpacity(0.06),
-        ),
+        borderRadius: BorderRadius.circular(16),
         boxShadow: [
-          if (!isDark)
-            BoxShadow(
-              blurRadius: 16,
-              spreadRadius: 2,
-              offset: const Offset(0, 6),
-              color: Colors.black.withOpacity(0.06),
-            ),
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.05),
+            blurRadius: 10,
+            offset: const Offset(0, 2),
+          ),
         ],
       ),
-      child: Column(
-        children: [
-          ActionTile(
-            title: 'Settings',
-            subtitle: 'App preferences and sync options',
-            icon:HugeIcons.strokeRoundedSettings01,
-            onTap: () async {
-              try {
+      clipBehavior: Clip.antiAlias,
+      child: Material(
+        color: Colors.transparent,
+        child: Column(
+          children: [
+            ListTile(
+              leading: HugeIcon(
+                icon: HugeIcons.strokeRoundedSettings02,
+                size: 22,
+                color: isDark ? Colors.grey[400]! : Colors.black87,
+              ),
+              title: Text(
+                'Settings',
+                style: TextStyle(
+                  color: isDark ? Colors.white : Colors.black87,
+                  fontWeight: FontWeight.normal,
+                  fontSize: 16,
+                ),
+              ),
+              subtitle: Text(
+                'App preferences and sync options',
+                style: TextStyle(color: subtitleColor),
+              ),
+              trailing: Icon(
+                Icons.chevron_right_rounded,
+                color: isDark ? Colors.grey[400] : Colors.black54,
+              ),
+              onTap: () async {
                 await Navigator.push(
                   context,
                   MaterialPageRoute(
                     builder: (context) => const SettingsScreen(),
                   ),
                 );
-              } catch (_) {}
-            },
-          ),
-          Divider(
-            height: 1,
-            color: isDark ? Colors.grey[800] : Colors.grey[200],
-          ),
-          const SwitchAccountWidget(),
-          Divider(
-            height: 1,
-            color: isDark ? Colors.grey[800] : Colors.grey[200],
-          ),
-          Builder(
-            builder: (outerCtx) => ChangeNotifierProvider<LogoutViewModel>(
-              create: (_) => LogoutViewModel(),
-              child: Builder(
-                builder: (ctx) => ActionTile(
-                  title: 'Logout',
-                  subtitle: 'Sign out from this device',
-                  icon: HugeIcons.strokeRoundedLogout02,
-                  destructive: true,
-                  trailing: const SizedBox.shrink(),
-                  onTap: () => ctx.read<LogoutViewModel>().confirmLogout(ctx),
+              },
+            ),
+            Divider(
+              height: 1,
+              thickness: 1,
+              color: dividerColor,
+              indent: 20,
+              endIndent: 20,
+            ),
+            const SwitchAccountWidget(),
+            Divider(
+              height: 1,
+              thickness: 1,
+              color: dividerColor,
+              indent: 20,
+              endIndent: 20,
+            ),
+            Builder(
+              builder: (outerCtx) => ChangeNotifierProvider<LogoutViewModel>(
+                create: (_) => LogoutViewModel(),
+                child: Builder(
+                  builder: (ctx) => ListTile(
+                    leading: HugeIcon(
+                      icon: HugeIcons.strokeRoundedLogout02,
+                      size: 22,
+                      color: const Color(0xFFD32F2F),
+                    ),
+                    title: Text(
+                      'Logout',
+                      style: TextStyle(
+                        color: const Color(0xFFD32F2F),
+                        fontWeight: FontWeight.normal,
+                        fontSize: 16,
+                      ),
+                    ),
+                    subtitle: Text(
+                      'Sign out from this device',
+                      style: TextStyle(color: subtitleColor),
+                    ),
+                    onTap: () => ctx.read<LogoutViewModel>().confirmLogout(ctx),
+                  ),
                 ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
 
-  Widget _buildLoadingShimmer(bool isDark) {
-    final shimmerBase = isDark ? Colors.grey[800]! : Colors.grey[300]!;
-    final shimmerHighlight = isDark ? Colors.grey[700]! : Colors.grey[100]!;
-    final placeholderColor = isDark ? Colors.grey[900]! : Colors.white;
-    final cardColor = isDark ? Colors.grey[900] : Colors.white;
+  Widget _buildLoadingShimmer(BuildContext context) {
+    final surfaces = context.surfaces;
+    final shimmerBase = surfaces.shimmerBase;
+    final shimmerHighlight = surfaces.shimmerHighlight;
+    final placeholderColor = surfaces.shimmerBase;
+    final cardColor = surfaces.card;
 
     return SingleChildScrollView(
       padding: const EdgeInsets.all(20),
@@ -316,14 +365,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               decoration: BoxDecoration(
                 color: cardColor,
                 borderRadius: BorderRadius.circular(12),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withOpacity(0.05),
-                    blurRadius: 16,
-                    spreadRadius: 2,
-                    offset: const Offset(0, 6),
-                  ),
-                ],
+                boxShadow: surfaces.sectionShadow,
               ),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.center,
@@ -334,10 +376,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
                       color: placeholderColor,
-                      border: Border.all(
-                        color: isDark ? Colors.grey[800]! : Colors.grey[200]!,
-                        width: 2,
-                      ),
+                      border: Border.all(color: surfaces.border, width: 2),
                     ),
                   ),
                   const SizedBox(width: 18),
@@ -383,11 +422,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               decoration: BoxDecoration(
                 color: cardColor,
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(
-                  color: isDark
-                      ? Colors.white.withOpacity(0.08)
-                      : Colors.black.withOpacity(0.06),
-                ),
+                border: Border.all(color: surfaces.border),
               ),
               child: Column(
                 children: List.generate(2, (index) {

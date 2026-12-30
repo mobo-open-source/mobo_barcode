@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:mobo_barcode/core/theme/app_surfaces.dart';
 
 /// A labeled text form field with consistent Mobo Barcode styling for light and dark themes.
 class CustomTextField extends StatelessWidget {
@@ -69,7 +70,9 @@ class CustomTextField extends StatelessWidget {
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
               borderSide: BorderSide(
-                color: showBorder ? _getBorderColor() : Colors.transparent,
+                color: showBorder
+                    ? _getBorderColor(context)
+                    : Colors.transparent,
                 width: 2,
               ),
             ),
@@ -90,9 +93,7 @@ class CustomTextField extends StatelessWidget {
               ),
             ),
             filled: true,
-            fillColor: isDark
-                ? const Color(0xFF2A2A2A)
-                : const Color(0xffF8FAFB),
+            fillColor: context.surfaces.inputFill,
           ),
           validator: validator,
         ),
@@ -100,7 +101,7 @@ class CustomTextField extends StatelessWidget {
     );
   }
 
-  Color _getBorderColor() {
-    return isDark ? Colors.grey[700]! : Colors.grey[400]!;
+  Color _getBorderColor(BuildContext context) {
+    return context.surfaces.borderStrong;
   }
 }

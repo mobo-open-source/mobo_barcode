@@ -1,31 +1,36 @@
 import 'package:flutter/material.dart';
-import 'package:mobo_barcode/features/operations/services/operations_service.dart';
-import 'package:mobo_barcode/shared/helper/helper_method.dart';
-import 'package:mobo_barcode/shared/widgets/snackbars/custom_snackbar.dart';
+import '../../../shared/widgets/loaders/pending_cards.dart';
 import 'package:provider/provider.dart';
-import '../../../core/services/haptics_service.dart';
+import 'package:mobo_barcode/features/count/widgets/line_form/operation_line_sheet.dart';
+import 'package:mobo_barcode/features/count/model/line_form_spec.dart';
+import 'package:mobo_barcode/features/count/widgets/delete_item_flow.dart';
+import '../../../core/theme/app_surfaces.dart';
 
 import '../../count/model/inventory_item_model.dart';
 import '../../count/providers/count_provider.dart';
-import '../../count/widgets/add_inventory_bottom_sheet.dart';
 import '../../count/widgets/inventory_item_widget.dart';
-import 'manufacture_bottom_sheet.dart';
 
-/// A scrollable list of [InventoryItem] move-line components for a manufacturing
-/// order, with an "Add Components" button and a "Produce" action button appended
-/// below the list. The action buttons are hidden when the order is done or draft.
+/// The rows of a manufacturing order: its components, then its by-products
+/// under their own heading.
+///
+/// The Add Component and Produce buttons are not here: they are fixed to the
+/// foot of the screen (`ManufacturingActionBar`), not scrolled with the list. The
+/// rows of a done or cancelled order are shown without the controls to change
+/// them.
 class CountManufacturingListWidget extends StatefulWidget {
-  /// The component move lines to display.
+  /// The component rows: move lines, and the demand of moves that have none.
   final List<InventoryItem> items;
 
-  /// The ID of the manufacturing order (mrp.production) these lines belong to.
-  final int moid;
-
-  /// The picking-type ID used to scope the add-product bottom sheet.
-  final int pickingTypeId;
+  /// The by-product rows. Kept apart from [items], as Odoo's screen keeps them
+  /// on their own tab: they are produced, not consumed.
+  final List<InventoryItem> byProducts;
 
   /// The current state of the manufacturing order (e.g. 'draft', 'done').
   final String pickingState;
+
+  /// How many shimmering placeholder cards to show at the head of the list while
+  /// a scan, an added component or a refresh is on its way.
+  final int pendingCards;
 
   /// Called when the user edits the quantity of [item].
   final Function(InventoryItem, double) onQuantityChanged;
@@ -33,10 +38,10 @@ class CountManufacturingListWidget extends StatefulWidget {
   const CountManufacturingListWidget({
     super.key,
     required this.items,
-    required this.moid,
-    required this.pickingTypeId,
+    this.byProducts = const [],
     required this.onQuantityChanged,
     this.pickingState = '',
+    this.pendingCards = 0,
   });
 
   @override
@@ -46,130 +51,72 @@ class CountManufacturingListWidget extends StatefulWidget {
 
 class _CountManufacturingListWidgetState
     extends State<CountManufacturingListWidget> {
-  void _showAddProductBottomSheet(BuildContext context) {
-    final provider = context.read<CountProvider>();
-
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (context) => ManufactureBottomSheet(
-        isPickingMode: provider.producingProd != null,
-        pickingId: widget.moid,
-        pickingTypeid: widget.pickingTypeId,
+  Widget _sectionHeading(BuildContext context, String label) {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.only(top: 4, bottom: 10),
+      child: Text(
+        label,
+        style: theme.textTheme.titleSmall?.copyWith(
+          fontWeight: FontWeight.w700,
+          color: context.surfaces.textSecondary,
+        ),
       ),
+    );
+  }
+
+  Widget _row(BuildContext context, InventoryItem item) {
+    // A finished or cancelled order's rows are what was consumed, and are not
+    // editable from Odoo's barcode screen either.
+    final closed =
+        widget.pickingState == 'done' || widget.pickingState == 'cancel';
+    return InventoryItemWidget(
+      item: item,
+      readOnly: closed,
+      onEdit: () async {
+        final provider = context.read<CountProvider>();
+        OperationLineSheet.show(
+          context,
+          operation: LineOperation.manufacturing,
+          editItem: item,
+          documentId: provider.manufacturingId,
+          excludeProductId: provider.producingProd?.productId,
+        );
+      },
+      // Delete, where Odoo allows it: a component added by hand, not one the
+      // order reserved.
+      onDelete: context.read<CountProvider>().canDeleteItem(item)
+          ? () => deleteItemFlow(context, item)
+          : null,
+      onQuantityChanged: (val) => widget.onQuantityChanged(item, val),
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final isLoading = context.watch<CountProvider>().isLoading;
+    final nothingToShow = widget.items.isEmpty && widget.byProducts.isEmpty;
 
-    return ListView.builder(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      itemCount: widget.items.length + 2,
-      itemBuilder: (context, index) {
-        if (index == 0) {
-          return const SizedBox.shrink();
-        }
-
-        if (index == widget.items.length + 1) {
-          return widget.pickingState == 'done' || widget.pickingState == 'draft'
-              ? const SizedBox.shrink()
-              : Column(
-                  children: [
-                    const SizedBox(height: 10),
-                    SizedBox(
-                      width: double.infinity,
-                      height: 60,
-                      child: Padding(
-                        padding: const EdgeInsets.only(bottom: 16),
-                        child: ElevatedButton.icon(
-                          onPressed: () async {
-                            await HapticsService.selection();
-                            _showAddProductBottomSheet(context);
-                          },
-                          icon: const Icon(Icons.add, size: 16),
-                          label: const Text('Add Components'),
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: Colors.black,
-                            foregroundColor: Colors.white,
-                            padding: const EdgeInsets.all(10),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(8),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                    SizedBox(
-                      width: double.infinity,
-                      child: ElevatedButton.icon(
-                        onPressed: isLoading
-                            ? null
-                            : () async {
-                                try {
-                                  final result = await OperationsService()
-                                      .produceAction(widget.moid);
-                                  if (result) {
-                                    CustomSnackbar.showSuccess(
-                                        context, 'Successfully validated');
-                                    Navigator.pop(context);
-                                  }
-                                } catch (e) {
-                                  CustomSnackbar.showError(
-                                      context, cleanedError(e.toString()));
-                                }
-                              },
-                        icon: isLoading
-                            ? const SizedBox(
-                                width: 18,
-                                height: 18,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2,
-                                  valueColor:
-                                      AlwaysStoppedAnimation(Colors.white),
-                                ),
-                              )
-                            : const Icon(Icons.check, color: Colors.white),
-                        label: Text(isLoading ? 'Producing...' : 'Produce'),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: theme.primaryColor,
-                          foregroundColor: Colors.white,
-                          padding: const EdgeInsets.symmetric(vertical: 16),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          textStyle: const TextStyle(
-                            fontWeight: FontWeight.bold,
-                            fontSize: 16,
-                          ),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 40),
-                  ],
-                );
-        }
-
-        final item = widget.items[index - 1];
-        return InventoryItemWidget(
-          item: item,
-          onEdit: () async {
-            showModalBottomSheet(
-              context: context,
-              isScrollControlled: true,
-              backgroundColor: Colors.transparent,
-              builder: (ctx) => AddInventoryBottomSheet(
-                editItem: item,
-                isPickingMode: context.read<CountProvider>().isPickingMode,
-              ),
-            );
-          },
-          onQuantityChanged: (val) => widget.onQuantityChanged(item, val),
-        );
-      },
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+      children: [
+        // Shimmers at the head of the list while a scan, an added component or a
+        // refresh is on its way; the rows below it stay where they are.
+        PendingCards(count: widget.pendingCards),
+        for (final item in widget.items) _row(context, item),
+        if (nothingToShow && widget.pendingCards == 0)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 32),
+            child: Text(
+              'This order has no components.',
+              textAlign: TextAlign.center,
+              style: TextStyle(color: context.surfaces.textSecondary),
+            ),
+          ),
+        if (widget.byProducts.isNotEmpty) ...[
+          _sectionHeading(context, 'By-products'),
+          for (final item in widget.byProducts) _row(context, item),
+        ],
+      ],
     );
   }
 }

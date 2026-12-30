@@ -1,17 +1,28 @@
 
+import '../../../shared/widgets/navigation/app_back_button.dart';
 import 'package:flutter/material.dart';
 import 'package:hugeicons/hugeicons.dart';
 import 'package:provider/provider.dart';
+import '../../../shared/design/mobo_tokens.dart';
+import '../../../shared/widgets/loaders/smooth_switcher.dart';
+import '../../../shared/widgets/errors/universal_error_widget.dart';
 import '../../../shared/widgets/filters/active_filters_badge.dart';
 import '../../../shared/widgets/filters/group_by_pill.dart';
+import '../../../shared/widgets/list_empty_state.dart';
 import '../../../shared/widgets/loaders/list_shimmer.dart';
+import '../../../shared/widgets/loaders/app_refresh_indicator.dart';
+import '../../../shared/widgets/mobo/mobo_filter_sheet.dart';
+import '../../../shared/widgets/mobo/mobo_grouped_list.dart';
 import '../../../shared/widgets/pagination/pagination_controls.dart';
+import '../../../shared/widgets/search/mobo_search_filter_bar.dart';
 import '../../count/pages/count_inventory_page.dart';
+import '../models/picking_model.dart';
 import '../models/picking_type_model.dart';
 import '../providers/operation_pickings_provider.dart';
+import '../services/operations_search_catalog.dart';
 import '../widgets/operation_picking_list_tile.dart';
-import '../widgets/operation_pickings_filter_bottom_sheet.dart';
 import '../services/operations_service.dart';
+import '../../../core/exceptions/readable_error.dart';
 
 /// Displays the list of stock pickings for a given operation type with search, filter, and group-by support.
 class OperationPickingsPage extends StatefulWidget {
@@ -44,15 +55,31 @@ class _OperationPickingsPageState extends State<OperationPickingsPage> {
 
   void _showFilterBottomSheet() {
     final provider = context.read<OperationPickingsProvider>();
-    showModalBottomSheet(
+    showMoboFilterSheet(
       context: context,
-      useRootNavigator: false,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (context) => OperationPickingsFilterBottomSheet(
-        provider: provider,
-        onClearSearch: () => _searchController.clear(),
-      ),
+      filters: OperationsSearchCatalog.pickingFilters,
+      groupBys: OperationsSearchCatalog.pickingGroupBys,
+      selectedFilterIds: provider.selectedStates.toSet(),
+      groupBy: provider.selectedGroupBy,
+      sectionLabels: OperationsSearchCatalog.pickingSectionLabels,
+      dateSectionLabel: 'Scheduled Date',
+      dateFrom: provider.startDate,
+      dateTo: provider.endDate,
+      onClearAll: () => _clearAllFilters(provider),
+      onApply: (result) {
+        provider.setGroupBy(result.groupBy);
+        provider
+            .load(
+              clearExisting: true,
+              states: result.filterIds.toList(),
+              startDate: result.dateFrom,
+              endDate: result.dateTo,
+              updateFilters: true,
+            )
+            .then((_) {
+              if (result.groupBy != null) provider.fetchGroupSummary();
+            });
+      },
     );
   }
 
@@ -61,6 +88,7 @@ class _OperationPickingsPageState extends State<OperationPickingsPage> {
     final state = context.watch<OperationPickingsProvider>();
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
+    final showEmptyState = _isEmptyState(state);
 
     return Scaffold(
       backgroundColor: theme.scaffoldBackgroundColor,
@@ -68,18 +96,24 @@ class _OperationPickingsPageState extends State<OperationPickingsPage> {
       floatingActionButton: FloatingActionButton(
         heroTag: 'createPickingFab',
         onPressed: () async {
+          var opened = false;
           try {
             showDialog(
               context: context,
               barrierDismissible: false,
-              builder: (ctx) => const Center(child: CircularProgressIndicator()),
+              // Back would close this, and the pop below the page behind it.
+              builder: (ctx) => const PopScope(
+                canPop: false,
+                child: Center(child: CircularProgressIndicator()),
+              ),
             );
             final pickingData = await OperationsService().createPickingViaAction(
               pickingTypeId: widget.pickingType.id,
             );
 
-            if (mounted) {
+            if (context.mounted) {
               Navigator.pop(context);
+              opened = true;
 
               await Navigator.of(context).push(
                 MaterialPageRoute(
@@ -90,13 +124,23 @@ class _OperationPickingsPageState extends State<OperationPickingsPage> {
                 ),
               );
 
+              if (!context.mounted) return;
               context.read<OperationPickingsProvider>().refresh();
             }
           } catch (e) {
-            if (mounted) {
-              Navigator.pop(context);
+            if (context.mounted) {
+              // The spinner is gone once the transfer is open; another pop
+              // would close this page instead.
+              if (!opened) Navigator.pop(context);
               ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: Text('Failed to create transfer: $e')),
+                SnackBar(
+                  content: Text(
+                    readableOdooError(
+                      e,
+                      generic: "Couldn't create the transfer. Please try again.",
+                    ),
+                  ),
+                ),
               );
             }
           }
@@ -109,127 +153,99 @@ class _OperationPickingsPageState extends State<OperationPickingsPage> {
         ),
       ),
       appBar: AppBar(
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios, size: 20),
-          onPressed: () => Navigator.pop(context),
-        ),
+        leading: const AppBackButton(),
+        title: Text(widget.pickingType.name,style: Theme.of(context).textTheme.titleLarge?.copyWith(
+          fontWeight: FontWeight.w600,
+          color: isDark ? Colors.white : Colors.black87,
+        )),
+        titleSpacing: 0,
       ),
-      body: Column(
+      body: Stack(
         children: [
-          Container(
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: theme.scaffoldBackgroundColor,
-            ),
-            child: Container(
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(12),
-                  boxShadow: [
-                    BoxShadow(
-                        color: Colors.black.withOpacity(0.07),
-                        blurRadius: 10,
-                        offset: const Offset(4, 4),
-                        spreadRadius: 2
-                    )
-                  ]
-              ),
-              child: TextField(
-                onTapOutside: (val) {
-                  FocusScope.of(context).unfocus();
-                },
+          // Sized to the full body (screen minus the app bar) so the empty
+          // state's illustration centers on the whole screen rather than
+          // just the space left under the search bar.
+          if (showEmptyState) Positioned.fill(child: _buildEmptyState(state)),
+          Column(
+            children: [
+              
+              MoboSearchFilterBar(
+                title: 'transfers',
                 controller: _searchController,
-                decoration: InputDecoration(
-                  hintText: 'Search transfers...',
-                  hintStyle: TextStyle(
-                    color: isDark ? Colors.white70 : const Color(0xff1E1E1E),
-                    fontWeight: FontWeight.w400,
-                    fontSize: 15,
-                  ),
-                  prefixIcon: IconButton(
-                    icon: HugeIcon(
-                      icon: HugeIcons.strokeRoundedFilterHorizontal,
-                      color: isDark ? Colors.grey[400] : Colors.grey[600],
-                      size: 18,
-                    ),
-                    tooltip: 'Filter & Group By',
-                    onPressed: _showFilterBottomSheet,
-                  ),
-                  suffixIcon: _searchController.text.isNotEmpty
-                      ? IconButton(
-                          icon: Icon(
-                            Icons.clear,
-                            color: isDark ? Colors.grey[400] : Colors.grey,
-                            size: 20,
-                          ),
-                          onPressed: () {
-                            _searchController.clear();
-                            state.setQuery('');
-                            state.load(clearExisting: true);
-                          },
-                        )
-                      : null,
-                  filled: true,
-                  fillColor: isDark ? Colors.grey[850] : Colors.white,
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                    borderSide: BorderSide.none,
-                  ),
-                  focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                    borderSide: BorderSide(color: theme.primaryColor),
-                  ),
-                  contentPadding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 12,
-                  ),
-                  isDense: true,
-                ),
-                onChanged: (val) => state.setQuery(val),
-                onSubmitted: (val) => state.load(clearExisting: true),
-              ),
-            ),
-          ),
-
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            color: theme.scaffoldBackgroundColor,
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Expanded(
-                  child: SingleChildScrollView(
-                    scrollDirection: Axis.horizontal,
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        _buildActiveFiltersBadge(state, theme),
-                        if (state.selectedGroupBy != null) ...[
-                          const SizedBox(width: 8),
-                          _buildGroupByPill(state, theme),
-                        ],
+                leading: SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      _buildActiveFiltersBadge(state, theme),
+                      if (state.selectedGroupBy != null) ...[
+                        const SizedBox(width: 8),
+                        _buildGroupByPill(state, theme),
                       ],
-                    ),
+                    ],
                   ),
                 ),
-                if (state.items.length > 0 && !state.isLoading)
-                  PaginationControls(
-                    canGoToPreviousPage: state.canGoToPreviousPage,
-                    canGoToNextPage: state.canGoToNextPage,
-                    onPreviousPage: () => state.goToPreviousPage(),
-                    onNextPage: () => state.goToNextPage(),
-                    paginationText: state.getPaginationText(),
-                    isDark: isDark,
-                    theme: theme,
-                  ),
-              ],
-            ),
-          ),
-          SizedBox(height: 10,),
+                onFilterPressed: _showFilterBottomSheet,
+                onChanged: (val) => state.setQuery(val),
+                onSubmitted: (val) => _search(state),
+                // The pages belong to the flat list; a grouped list has none.
+                trailing: (!state.isGrouped &&
+                        state.items.isNotEmpty &&
+                        !state.isLoading)
+                    ? PaginationControls(
+                        canGoToPreviousPage: state.canGoToPreviousPage,
+                        canGoToNextPage: state.canGoToNextPage,
+                        onPreviousPage: () => state.goToPreviousPage(),
+                        onNextPage: () => state.goToNextPage(),
+                        paginationText: state.getPaginationText(),
+                        isDark: isDark,
+                        theme: theme,
+                      )
+                    : null,
+              ),
+              SizedBox(height: 10,),
 
-          Expanded(child: _buildBody(state, theme, isDark)),
+              if (!showEmptyState)
+                Expanded(
+                  // Fades between the loading shimmer, the error and the list
+                  // rather than snapping from one to the next.
+                  child: SmoothSwitcher(
+                    stage: state.isLoading || !state.hasLoadedOnce
+                        ? 'loading'
+                        : (_loadFailed(state)
+                              ? 'error'
+                              : 'content'),
+                    child: _buildBody(state, theme, isDark),
+                  ),
+                ),
+            ],
+          ),
         ],
       ),
+    );
+  }
+
+  /// Whether the current state should show the full-screen empty state —
+  /// a successful load with nothing to show, either flat or grouped.
+  bool _isEmptyState(OperationPickingsProvider state) {
+    if (state.isLoading || !state.hasLoadedOnce) return false;
+    if (_loadFailed(state)) return false;
+    return state.isGrouped ? state.groups.isEmpty : state.items.isEmpty;
+  }
+
+  /// Whether there is an error to show in place of the list: nothing could be
+  /// loaded, neither rows nor groups.
+  bool _loadFailed(OperationPickingsProvider state) =>
+      state.error != null &&
+      (state.isGrouped ? state.groups.isEmpty : state.items.isEmpty);
+
+  Widget _buildEmptyState(OperationPickingsProvider state) {
+    final filtered = state.isGrouped ? true : _isNarrowed(state);
+    return ListEmptyState(
+      entityPlural: 'Transfers',
+      isFiltered: filtered,
+      onClearFilters: () => _clearAllFilters(state),
+      onRetry: state.isGrouped ? null : () => state.load(clearExisting: true, updateFilters: false),
     );
   }
 
@@ -246,59 +262,12 @@ class _OperationPickingsPageState extends State<OperationPickingsPage> {
       );
     }
 
-    if (state.error != null && state.items.isEmpty) {
-      return Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Icon(Icons.error_outline, size: 48, color: Colors.red),
-            const SizedBox(height: 16),
-            Text(
-              'Failed to load transfers',
-              style: theme.textTheme.titleMedium,
-            ),
-            const SizedBox(height: 8),
-            Text(
-              state.error!,
-              style: theme.textTheme.bodySmall,
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 24),
-            ElevatedButton(
-              onPressed: () => state.load(clearExisting: true),
-              child: const Text('Retry'),
-            ),
-          ],
-        ),
-      );
-    }
-
-    if (state.items.isEmpty && !state.isGrouped) {
-      return Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            HugeIcon(
-              icon: HugeIcons.strokeRoundedPackage,
-              size: 64,
-              color: isDark ? Colors.grey[700] : Colors.grey[300],
-            ),
-            const SizedBox(height: 16),
-            Text(
-              'No transfers found',
-              style: theme.textTheme.titleMedium?.copyWith(
-                color: isDark ? Colors.grey[400] : Colors.grey[600],
-              ),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              'Try adjusting your filters or search query',
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: isDark ? Colors.grey[500] : Colors.grey[500],
-              ),
-            ),
-          ],
-        ),
+    if (_loadFailed(state)) {
+      // The raw error for a server-side failure is Odoo's whole Python
+      // traceback; the widget shows a plain-language reason instead.
+      return UniversalErrorWidget(
+        error: state.error!,
+        onRetry: () => _search(state),
       );
     }
 
@@ -306,19 +275,26 @@ class _OperationPickingsPageState extends State<OperationPickingsPage> {
       return _buildGroupedView(state, isDark);
     }
 
-    return RefreshIndicator(
+    // A snapshot, not `state.items` read again per row: while the list reloads
+    // the outgoing stage is still laid out (the keyboard closing is enough),
+    // and the provider has already emptied its list under it.
+    final items = state.items;
+
+    return AppRefreshIndicator(
       onRefresh: () => state.refresh(),
       child: ListView.builder(
         controller: _scrollController,
+        // Pullable even when the rows do not fill the screen.
+        physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.symmetric(horizontal: 16),
-        itemCount: state.items.length,
+        itemCount: items.length,
         itemBuilder: (context, index) {
-          final picking = state.items[index];
+          final picking = items[index];
           return OperationPickingListTile(
             picking: picking,
             isDark: isDark,
             onTap: () async {
-              final result = await Navigator.of(context).push(
+              await Navigator.of(context).push(
                 MaterialPageRoute(
                   builder: (context) => CountInventoryPage(
                     pickingId: picking.id,
@@ -327,9 +303,9 @@ class _OperationPickingsPageState extends State<OperationPickingsPage> {
                 ),
               );
 
-              if (result == true && mounted) {
-                state.refresh();
-              }
+              // Whatever was done in there — validated or only started — is shown
+              // as the operator comes back, in place.
+              if (mounted) state.refresh();
             },
           );
         },
@@ -337,104 +313,59 @@ class _OperationPickingsPageState extends State<OperationPickingsPage> {
     );
   }
 
+  /// The list split into collapsible sections, one per group.
+  ///
+  /// Headers carry the server's own count from `read_group`, and a section's
+  /// records are fetched the first time it is opened.
   Widget _buildGroupedView(OperationPickingsProvider state, bool isDark) {
-    if (state.groupSummary.isEmpty) {
-      return Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            HugeIcon(
-              icon: HugeIcons.strokeRoundedPackage,
-              size: 64,
-              color: isDark ? Colors.grey[700] : Colors.grey[300],
-            ),
-            const SizedBox(height: 16),
-            const Text('No groups found'),
-          ],
-        ),
-      );
-    }
-
-    final groups = state.groupSummary.keys.toList();
-
-    return ListView.builder(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      itemCount: groups.length,
-      itemBuilder: (context, index) {
-        final groupKey = groups[index];
-        final count = state.groupSummary[groupKey] ?? 0;
-        final isExpanded = state.loadedGroups.containsKey(groupKey);
-
-        return Column(
-          children: [
-            _buildGroupHeader(groupKey, count, isExpanded, state, isDark),
-            if (isExpanded)
-              ...state.loadedGroups[groupKey]!.map(
-                (picking) => Padding(
-                  padding: const EdgeInsets.only(left: 12),
-                  child: OperationPickingListTile(
-                    picking: picking,
-                    isDark: isDark,
-                    onTap: () async {
-                      final result = await Navigator.of(context).push(
-                        MaterialPageRoute(
-                          builder: (context) => CountInventoryPage(
-                            pickingId: picking.id,
-                            pickingName: picking.name,
-                          ),
-                        ),
-                      );
-
-                      if (result == true && mounted) {
-                        state.refresh();
-                      }
-                    },
-                  ),
-                ),
+    return MoboGroupedList<Picking>(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      showCountPill: false,
+      leadingBuilder: (context, group) => _groupLeadingIcon(context),
+      groups: [
+        for (final group in state.groups)
+          MoboListGroup<Picking>(
+            key: group.key,
+            label: group.label,
+            count: group.count,
+            records: state.loadedGroups[group.key],
+          ),
+      ],
+      loadingKeys: state.loadingGroupKeys,
+      groupErrors: state.groupErrors,
+      recordKey: (picking) => '${picking.id}',
+      onExpand: (listGroup) => state.loadGroupTransfers(listGroup.key),
+      itemBuilder: (context, picking) => OperationPickingListTile(
+        picking: picking,
+        isDark: isDark,
+        onTap: () async {
+          await Navigator.of(context).push(
+            MaterialPageRoute(
+              builder: (context) => CountInventoryPage(
+                pickingId: picking.id,
+                pickingName: picking.name,
               ),
-            const SizedBox(height: 8),
-          ],
-        );
-      },
+            ),
+          );
+
+          if (mounted) state.refresh();
+        },
+      ),
     );
   }
 
-  Widget _buildGroupHeader(
-    String title,
-    int count,
-    bool isExpanded,
-    OperationPickingsProvider state,
-    bool isDark,
-  ) {
-    return InkWell(
-      onTap: () => state.loadGroupTransfers(title),
-      child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
-        child: Row(
-          children: [
-            Icon(
-              isExpanded ? Icons.expand_more : Icons.chevron_right,
-              color: isDark ? Colors.grey[400] : Colors.grey[600],
-            ),
-            const SizedBox(width: 8),
-            Text(title, style: const TextStyle(fontWeight: FontWeight.bold)),
-            const SizedBox(width: 8),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-              decoration: BoxDecoration(
-                color: Colors.blue.withOpacity(0.1),
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: Text(
-                count.toString(),
-                style: const TextStyle(
-                  fontSize: 12,
-                  color: Colors.blue,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-            ),
-          ],
+  /// The circular icon beside each group's header.
+  Widget _groupLeadingIcon(BuildContext context) {
+    final colors = context.mobo;
+    return Container(
+      width: 40,
+      height: 40,
+      decoration: BoxDecoration(color: colors.primaryTint, shape: BoxShape.circle),
+      child: Center(
+        child: HugeIcon(
+          icon: HugeIcons.strokeRoundedPackage,
+          size: 20,
+          color: colors.primary,
         ),
       ),
     );
@@ -463,16 +394,40 @@ class _OperationPickingsPageState extends State<OperationPickingsPage> {
     OperationPickingsProvider provider,
     ThemeData theme,
   ) {
+    final hasGroupBy = provider.selectedGroupBy != null;
+    return ActiveFiltersBadge(
+      count: _activeFilterCount(provider),
+      theme: theme,
+      hasGroupBy: hasGroupBy,
+    );
+  }
+
+  /// Filters picked in the filter sheet. The search text is deliberately not
+  /// counted: typing in the search box is not an "active filter" and must not
+  /// make the badge appear.
+  int _activeFilterCount(OperationPickingsProvider provider) {
     int count = 0;
     if (provider.selectedStates.isNotEmpty) count++;
     if (provider.startDate != null) count++;
     if (provider.endDate != null) count++;
-    if (_searchController.text.trim().isNotEmpty) count++;
-    final hasGroupBy = provider.selectedGroupBy != null;
-    return ActiveFiltersBadge(
-      count: count,
-      theme: theme,
-      hasGroupBy: hasGroupBy,
-    );
+    return count;
+  }
+
+  /// Whether anything narrows the list — a sheet filter or a search term.
+  bool _isNarrowed(OperationPickingsProvider provider) =>
+      _activeFilterCount(provider) > 0 ||
+      _searchController.text.trim().isNotEmpty;
+
+  /// Runs the search the operator typed. Grouped, it is the group headers that
+  /// have to be counted again — the flat list is not on screen, so reloading it
+  /// would leave the sections showing the old term.
+  Future<void> _search(OperationPickingsProvider state) => state.isGrouped
+      ? state.fetchGroupSummary()
+      : state.load(clearExisting: true, updateFilters: false);
+
+  void _clearAllFilters(OperationPickingsProvider provider) {
+    _searchController.clear();
+    provider.clearFilters();
+    provider.load(clearExisting: true, updateFilters: true);
   }
 }

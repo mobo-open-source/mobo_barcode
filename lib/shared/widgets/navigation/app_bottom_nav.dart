@@ -1,8 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:hugeicons/hugeicons.dart';
+import 'package:mobo_barcode/core/theme/app_surfaces.dart';
 
 /// The app-wide bottom navigation bar with Operations, Scan, and Count Inventory tabs.
 class AppBottomNav extends StatelessWidget {
+  /// How far the round scan button rises above the bar's top edge. It is painted
+  /// over whatever sits directly above the bar, so a screen that puts something
+  /// there — a bar of buttons — has to clear this much.
+  static const double scanButtonOverhang = 40;
+
   final int currentIndex;
   final ValueChanged<int> onTabSelected;
   final VoidCallback onScanPressed;
@@ -17,17 +23,21 @@ class AppBottomNav extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
+    final surfaces = context.surfaces;
     final primary = theme.colorScheme.primary;
+    // The bar's colour runs under the system gesture/navigation area, with the
+    // tabs kept above it.
+    final bottomInset = MediaQuery.paddingOf(context).bottom;
 
     return Container(
-      height: 90,
+      height: 90 + bottomInset,
+      padding: EdgeInsets.only(bottom: bottomInset),
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF121212) : Colors.white,
+        color: surfaces.card,
         borderRadius: const BorderRadius.vertical(top: Radius.circular(32)),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.04),
+            color: Colors.black.withValues(alpha: 0.04),
             blurRadius: 20,
             offset: const Offset(0, -8),
           ),
@@ -56,40 +66,33 @@ class AppBottomNav extends StatelessWidget {
           ),
 
           Positioned(
-            top: -40,
+            top: -scanButtonOverhang,
             left: 0,
             right: 0,
             child: Center(
-              child: Stack(
-                alignment: Alignment.center,
-                children: [
-                  Container(
-                    height: 90,
-                    width: 90,
-                    decoration: BoxDecoration(
-                      color: theme.scaffoldBackgroundColor,
-                      shape: BoxShape.circle,
-                    ),
-                  ),
-                  GestureDetector(
-                    onTap: onScanPressed,
-                    child: Container(
-                      height: 72,
-                      width: 72,
-                      decoration: BoxDecoration(
-                        color: primary,
-                        shape: BoxShape.circle,
-                      ),
-                      child: const Center(
-                        child: Icon(
-                          Icons.qr_code_scanner,
-                          color: Colors.white,
-                          size: 32,
-                        ),
+              // A single pink disc, no outer ring. The ring was nearly the same
+              // colour as the bar in light mode, so its faint edge showed as
+              // scattered pixels.
+              child: Material(
+                color: primary,
+                shape: const CircleBorder(),
+                elevation: 4,
+                shadowColor: primary.withValues(alpha: 0.4),
+                child: InkWell(
+                  customBorder: const CircleBorder(),
+                  onTap: onScanPressed,
+                  child: const SizedBox(
+                    height: 72,
+                    width: 72,
+                    child: Center(
+                      child: Icon(
+                        Icons.qr_code_scanner,
+                        color: Colors.white,
+                        size: 32,
                       ),
                     ),
                   ),
-                ],
+                ),
               ),
             ),
           ),
@@ -99,6 +102,7 @@ class AppBottomNav extends StatelessWidget {
   }
 }
 
+/// One entry of the bottom navigation bar.
 class _NavItem extends StatelessWidget {
   final String label;
   final List<List<dynamic>> icon;

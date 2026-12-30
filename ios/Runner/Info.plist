@@ -2,42 +2,6 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-	<!-- URL schemes for url_launcher -->
-	<key>LSApplicationQueriesSchemes</key>
-	<array>
-		<string>mailto</string>
-		<string>https</string>
-		<string>http</string>
-		<string>tel</string>
-	</array>
-
-	<!-- ── Privacy Permission Usage Descriptions ── -->
-
-	<!-- Camera: mobile_scanner (barcode scanning) + image_picker + flutter_inappwebview -->
-	<key>NSCameraUsageDescription</key>
-	<string>mobo Barcode uses your camera to scan barcodes and capture photos.</string>
-
-	<!-- Photo Library Read: image_picker + file_picker -->
-	<key>NSPhotoLibraryUsageDescription</key>
-	<string>mobo Barcode needs access to your photo library to select images.</string>
-
-	<!-- Photo Library Add (save photos): image_picker -->
-	<key>NSPhotoLibraryAddUsageDescription</key>
-	<string>mobo Barcode needs permission to save photos to your library.</string>
-
-	<!-- Microphone: image_picker (video recording) + audioplayers + flutter_inappwebview -->
-	<key>NSMicrophoneUsageDescription</key>
-	<string>mobo Barcode uses your microphone for video recording and audio features.</string>
-
-	<!-- Face ID / Biometrics: local_auth -->
-	<key>NSFaceIDUsageDescription</key>
-	<string>mobo Barcode uses Face ID to securely authenticate your identity.</string>
-
-	<!-- Local Network: connectivity_plus (iOS 14+ local network detection) -->
-	<key>NSLocalNetworkUsageDescription</key>
-	<string>mobo Barcode checks your local network to monitor connectivity status.</string>
-
-	<!-- ── Core Bundle Settings ── -->
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
 	<key>CFBundleDevelopmentRegion</key>
@@ -60,10 +24,38 @@
 	<string>????</string>
 	<key>CFBundleVersion</key>
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
+	<key>LSApplicationQueriesSchemes</key>
+	<array>
+		<string>mailto</string>
+		<string>https</string>
+		<string>http</string>
+		<string>tel</string>
+	</array>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
-
-	<!-- ── Scene Configuration ── -->
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<key>NSAllowsArbitraryLoads</key>
+		<true/>
+		<key>NSAllowsLocalNetworking</key>
+		<true/>
+	</dict>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>mobo Barcode connects to Odoo servers on your local network.</string>
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>This app uses your location only to tag photos you take with the photo picker.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>mobo Barcode uses your camera to scan barcodes and capture photos.</string>
+	<key>NSFaceIDUsageDescription</key>
+	<string>mobo Barcode uses Face ID to securely authenticate your identity.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>mobo Barcode uses your microphone for video recording and audio features.</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>mobo Barcode needs permission to save photos to your library.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>mobo Barcode needs access to your photo library to select images.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

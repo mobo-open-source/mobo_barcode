@@ -5,6 +5,7 @@ import '../../../shared/widgets/toggles/mobo_checkbox.dart';
 import '../../count/providers/count_provider.dart';
 import '../../operations/providers/operations_provider.dart';
 import '../providers/company_provider.dart';
+import 'package:mobo_barcode/core/theme/app_surfaces.dart';
 
 /// Compact AppBar widget that shows the active company name and opens a
 /// bottom-sheet or popover for switching the active and allowed companies.
@@ -38,14 +39,15 @@ class CompanySelectorWidget extends StatelessWidget {
 
   Widget _buildLoadingState(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final surfaces = context.surfaces;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       decoration: BoxDecoration(
-        color: isDark ? Colors.grey[900] : Colors.white,
+        color: surfaces.card,
         border: Border.all(
           color: isDark
-              ? Colors.white.withOpacity(0.08)
-              : Colors.black.withOpacity(0.06),
+              ? Colors.white.withValues(alpha: 0.08)
+              : Colors.black.withValues(alpha: 0.06),
         ),
         borderRadius: BorderRadius.circular(20),
       ),
@@ -58,7 +60,7 @@ class CompanySelectorWidget extends StatelessWidget {
             child: CircularProgressIndicator(
               strokeWidth: 2,
               valueColor: AlwaysStoppedAnimation<Color>(
-                isDark ? Colors.white70 : Colors.black54,
+                surfaces.textSecondary,
               ),
             ),
           ),
@@ -67,7 +69,7 @@ class CompanySelectorWidget extends StatelessWidget {
             'Loading...',
             style: TextStyle(
               fontSize: 12,
-              color: isDark ? Colors.white70 : Colors.black87,
+              color: surfaces.textSecondary,
             ),
           ),
         ],
@@ -77,14 +79,15 @@ class CompanySelectorWidget extends StatelessWidget {
 
   Widget _buildEmptyState(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final surfaces = context.surfaces;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       decoration: BoxDecoration(
-        color: isDark ? Colors.grey[900] : Colors.white,
+        color: surfaces.card,
         border: Border.all(
           color: isDark
-              ? Colors.white.withOpacity(0.08)
-              : Colors.black.withOpacity(0.06),
+              ? Colors.white.withValues(alpha: 0.08)
+              : Colors.black.withValues(alpha: 0.06),
         ),
         borderRadius: BorderRadius.circular(20),
       ),
@@ -94,14 +97,14 @@ class CompanySelectorWidget extends StatelessWidget {
           Icon(
             Icons.apartment_rounded,
             size: 14,
-            color: isDark ? Colors.white70 : Colors.black54,
+            color: surfaces.textSecondary,
           ),
           const SizedBox(width: 8),
           Text(
             'No companies',
             style: TextStyle(
               fontSize: 12,
-              color: isDark ? Colors.white70 : Colors.black87,
+              color: surfaces.textSecondary,
             ),
           ),
         ],
@@ -112,7 +115,8 @@ class CompanySelectorWidget extends StatelessWidget {
   Widget _buildCompactDropdown(
       BuildContext context, CompanyProvider provider) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final textColor = isDark ? Colors.white70 : Colors.black87;
+    final surfaces = context.surfaces;
+    final textColor = surfaces.textSecondary;
     final rawName =
         provider.selectedCompany?['name']?.toString() ?? 'Select Company';
     final displayName = formatCompanyName(rawName);
@@ -124,11 +128,11 @@ class CompanySelectorWidget extends StatelessWidget {
         margin: const EdgeInsets.only(right: 8),
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
         decoration: BoxDecoration(
-          color: isDark ? Colors.grey[900] : Colors.white,
+          color: surfaces.card,
           border: Border.all(
             color: isDark
-                ? Colors.white.withOpacity(0.08)
-                : Colors.black.withOpacity(0.06),
+                ? Colors.white.withValues(alpha: 0.08)
+                : Colors.black.withValues(alpha: 0.06),
           ),
           borderRadius: BorderRadius.circular(20),
         ),
@@ -182,10 +186,10 @@ class CompanySelectorWidget extends StatelessWidget {
         isScrollControlled: true,
         backgroundColor: Colors.transparent,
         builder: (context) {
-          final isDark = Theme.of(context).brightness == Brightness.dark;
+          final surfaces = context.surfaces;
           return Container(
             decoration: BoxDecoration(
-              color: isDark ? Colors.grey[900] : Colors.white,
+              color: surfaces.card,
               borderRadius:
                   const BorderRadius.vertical(top: Radius.circular(16)),
             ),
@@ -267,6 +271,7 @@ class CompanySelectorWidget extends StatelessWidget {
   }
 }
 
+/// The list of companies the selector opens.
 class _CompanyDropdownContent extends StatefulWidget {
   final CompanyProvider provider;
   final VoidCallback? onCompanyChanged;
@@ -309,6 +314,12 @@ class _CompanyDropdownContentState extends State<_CompanyDropdownContent> {
       return;
     }
 
+    // Read now: the selector can be gone by the time the switch is through, and
+    // the lists still have to be read again for the new company.
+    final companies = context.read<CompanyProvider>();
+    final operations = context.read<OperationsProvider>();
+    final counts = context.read<CountProvider>();
+
     setState(() => _applying = true);
     bool changed = false;
 
@@ -328,15 +339,14 @@ class _CompanyDropdownContentState extends State<_CompanyDropdownContent> {
         widget.onCompanyChanged?.call();
       }
     } finally {
-      final companyId =
-          context.read<CompanyProvider>().selectedCompanyId;
-      await context.read<OperationsProvider>().loadPickingTypes(
-            companyId: companyId,
+      await operations.loadPickingTypes(
+            companyId: companies.selectedCompanyId,
+            // The operator changed what is switched on; a load already running
+            // was asked under the old choice.
+            force: true,
           );
       WidgetsBinding.instance.addPostFrameCallback((_) async {
-        final companyProvider = context.read<CompanyProvider>();
-        final cId = companyProvider.selectedCompanyId ?? 1;
-        await context.read<CountProvider>().fetchItems(companyId: cId);
+        await counts.fetchItems(companyId: companies.selectedCompanyId ?? 1);
       });
       if (mounted) {
         setState(() => _applying = false);
@@ -353,13 +363,14 @@ class _CompanyDropdownContentState extends State<_CompanyDropdownContent> {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final surfaces = context.surfaces;
     final primaryColor = Theme.of(context).primaryColor;
 
     return Container(
       width: widget.width ?? 280,
-      constraints: const BoxConstraints(maxHeight: 350),
+      constraints: const BoxConstraints(maxHeight: 480),
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF2D2D2D) : Colors.white,
+        color: surfaces.card,
         borderRadius: BorderRadius.circular(8),
       ),
       child: Column(
@@ -371,9 +382,9 @@ class _CompanyDropdownContentState extends State<_CompanyDropdownContent> {
               margin: const EdgeInsets.fromLTRB(12, 8, 12, 0),
               padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(
-                color: Colors.red.withOpacity(0.08),
+                color: Colors.red.withValues(alpha: 0.08),
                 borderRadius: BorderRadius.circular(6),
-                border: Border.all(color: Colors.red.withOpacity(0.25)),
+                border: Border.all(color: Colors.red.withValues(alpha: 0.25)),
               ),
               child: Row(
                 children: [
@@ -385,7 +396,7 @@ class _CompanyDropdownContentState extends State<_CompanyDropdownContent> {
                       widget.provider.error!,
                       style: TextStyle(
                         fontSize: 12,
-                        color: isDark ? Colors.white70 : Colors.black87,
+                        color: surfaces.textSecondary,
                       ),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
@@ -411,10 +422,10 @@ class _CompanyDropdownContentState extends State<_CompanyDropdownContent> {
                     _tempAllowedCompanyIds.contains(companyId);
                 return Padding(
                   padding:
-                      const EdgeInsets.symmetric(horizontal: 16),
+                      const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
                   child: Material(
                     color: isActive
-                        ? primaryColor.withOpacity(0.1)
+                        ? primaryColor.withValues(alpha: 0.1)
                         : Colors.transparent,
                     borderRadius: BorderRadius.circular(8),
                     child: InkWell(
@@ -430,7 +441,7 @@ class _CompanyDropdownContentState extends State<_CompanyDropdownContent> {
                       child: Padding(
                         padding: const EdgeInsets.symmetric(
                           horizontal: 16,
-                          vertical: 8,
+                          vertical: 10,
                         ),
                         child: Row(
                           children: [
@@ -438,20 +449,20 @@ class _CompanyDropdownContentState extends State<_CompanyDropdownContent> {
                               child: Text(
                                 companyName,
                                 style: TextStyle(
-                                  fontSize: 14,
+                                  fontSize: 13,
                                   fontWeight: isActive
                                       ? FontWeight.w600
                                       : FontWeight.normal,
                                   color: isDark
-                                      ? Colors.white
+                                      ? Colors.white70
                                       : Colors.black87,
                                 ),
                               ),
                             ),
                             const SizedBox(width: 12),
                             SizedBox(
-                              width: 20,
-                              height: 20,
+                              width: 28,
+                              height: 28,
                               child: MoboCheckbox(
                                 value: isAllowed,
                                 onChanged: _applying
@@ -470,7 +481,10 @@ class _CompanyDropdownContentState extends State<_CompanyDropdownContent> {
                                               }
                                             });
                                           },
-                                size: 18,
+                                size: 26,
+                                borderWidth: 1.8,
+                                disabledBorderColor: primaryColor,
+                                disabledFillColor: primaryColor,
                               ),
                             ),
                             const SizedBox(width: 8),
@@ -486,7 +500,7 @@ class _CompanyDropdownContentState extends State<_CompanyDropdownContent> {
           Container(
             padding: const EdgeInsets.symmetric(
               horizontal: 16,
-              vertical: 8,
+              vertical: 12,
             ),
             child: Row(
               children: [
@@ -505,21 +519,19 @@ class _CompanyDropdownContentState extends State<_CompanyDropdownContent> {
                             });
                           },
                     style: OutlinedButton.styleFrom(
-                      minimumSize: const Size(double.infinity, 36),
+                      minimumSize: const Size(double.infinity, 48),
                       padding: EdgeInsets.zero,
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(6),
+                        borderRadius: BorderRadius.circular(10),
                       ),
-                      side: BorderSide(
-                        color:
-                            isDark ? Colors.white24 : primaryColor,
-                      ),
+                      side: BorderSide(color: primaryColor, width: 1.5),
                     ),
                     child: Text(
                       'Reset',
                       style: TextStyle(
-                        fontSize: 13,
-                        color: isDark ? Colors.white70 : primaryColor,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w500,
+                        color: primaryColor,
                       ),
                     ),
                   ),
@@ -542,12 +554,12 @@ class _CompanyDropdownContentState extends State<_CompanyDropdownContent> {
                       if (!disabled) _onConfirm();
                     },
                     style: ElevatedButton.styleFrom(
-                      minimumSize: const Size(double.infinity, 36),
+                      minimumSize: const Size(double.infinity, 48),
                       backgroundColor: primaryColor,
                       foregroundColor: Colors.white,
                       padding: EdgeInsets.zero,
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(6),
+                        borderRadius: BorderRadius.circular(10),
                       ),
                     ),
                     child: _applying
@@ -568,7 +580,7 @@ class _CompanyDropdownContentState extends State<_CompanyDropdownContent> {
                               Text(
                                 'Applying...',
                                 style: TextStyle(
-                                  fontSize: 13,
+                                  fontSize: 16,
                                   fontWeight: FontWeight.w600,
                                 ),
                               ),
@@ -577,7 +589,7 @@ class _CompanyDropdownContentState extends State<_CompanyDropdownContent> {
                         : const Text(
                             'Confirm',
                             style: TextStyle(
-                              fontSize: 13,
+                              fontSize: 16,
                               fontWeight: FontWeight.w600,
                             ),
                           ),

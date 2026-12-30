@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'package:mobo_barcode/core/theme/app_surfaces.dart';
+
 /// A card container with a titled header row and a list of child widgets grouped beneath it.
 class SectionCard extends StatelessWidget {
   final String title;
@@ -17,24 +19,14 @@ class SectionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final cardColor = isDark ? Colors.grey[900] : Colors.white;
-    final borderColor = isDark ? Colors.grey[800]! : Colors.grey[200]!;
+    final surfaces = context.surfaces;
 
     return Container(
       decoration: BoxDecoration(
-        color: cardColor,
+        color: surfaces.card,
         borderRadius: BorderRadius.circular(12),
-        boxShadow: [
-          BoxShadow(
-            color: isDark
-                ? Colors.black.withOpacity(0.05)
-                : Colors.black.withOpacity(0.05),
-            blurRadius: 16,
-            spreadRadius: 2,
-            offset: const Offset(0, 6),
-          ),
-        ],
+        border: Border.all(color: surfaces.border),
+        boxShadow: surfaces.sectionShadow,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -49,15 +41,13 @@ class SectionCard extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.w600,
-                      color: isDark ? Colors.white : Colors.black87,
+                      color: surfaces.textPrimary,
                     ),
                     overflow: TextOverflow.ellipsis,
                     maxLines: 1,
                   ),
                 ),
-                if (headerTrailing != null) ...[
-                  headerTrailing!,
-                ],
+                if (headerTrailing != null) ...[headerTrailing!],
               ],
             ),
           ),

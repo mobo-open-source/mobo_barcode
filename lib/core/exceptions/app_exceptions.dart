@@ -18,30 +18,25 @@ abstract class AppException implements Exception {
 
 /// Thrown when a network-level failure occurs (e.g. no connectivity).
 class NetworkException extends AppException {
-  NetworkException(String message, {String? code, Object? cause})
-      : super(message, code: code, cause: cause);
+  NetworkException(super.message, {super.code, super.cause});
 }
 
 /// Thrown when the remote server returns an error or is unreachable.
 class ServerException extends AppException {
-  ServerException(String message, {String? code, Object? cause})
-      : super(message, code: code, cause: cause);
+  ServerException(super.message, {super.code, super.cause});
 }
 
 /// Thrown when an authentication or authorisation failure occurs.
 class AuthException extends AppException {
-  AuthException(String message, {String? code, Object? cause})
-      : super(message, code: code, cause: cause);
+  AuthException(super.message, {super.code, super.cause});
 }
 
 /// Thrown when user-supplied input fails validation.
 class ValidationException extends AppException {
-  ValidationException(String message, {String? code, Object? cause})
-      : super(message, code: code, cause: cause);
+  ValidationException(super.message, {super.code, super.cause});
 }
 
 /// Thrown when an error cannot be categorised into a more specific type.
 class UnknownException extends AppException {
-  UnknownException(String message, {String? code, Object? cause})
-      : super(message, code: code, cause: cause);
+  UnknownException(super.message, {super.code, super.cause});
 }

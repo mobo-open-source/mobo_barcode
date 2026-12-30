@@ -5,6 +5,23 @@ import '../../../core/services/odoo_session_manager.dart';
 
 /// Manages app settings state including theme, language, currency, timezone, and cache preferences.
 class SettingsProvider extends ChangeNotifier {
+  bool _disposed = false;
+
+  /// Notifies listeners unless this object has already been disposed.
+  ///
+  /// Async work can outlive the widget that owns this notifier; calling
+  /// [notifyListeners] after dispose throws, so notifications go through here.
+  void _safeNotify() {
+    if (_disposed) return;
+    notifyListeners();
+  }
+
+  @override
+  void dispose() {
+    _disposed = true;
+    super.dispose();
+  }
+
   bool _isLoading = false;
   String? _error;
 
@@ -77,21 +94,27 @@ class SettingsProvider extends ChangeNotifier {
           _availableLanguages = List<Map<String, dynamic>>.from(
             jsonDecode(cachedLangs),
           );
-        } catch (_) {}
+        } catch (_) {
+          // The list is read from the server instead.
+        }
       }
       if (cachedCurrencies != null && cachedCurrencies.isNotEmpty) {
         try {
           _availableCurrencies = List<Map<String, dynamic>>.from(
             jsonDecode(cachedCurrencies),
           );
-        } catch (_) {}
+        } catch (_) {
+          // The list is read from the server instead.
+        }
       }
       if (cachedTimezones != null && cachedTimezones.isNotEmpty) {
         try {
           _availableTimezones = List<Map<String, dynamic>>.from(
             jsonDecode(cachedTimezones),
           );
-        } catch (_) {}
+        } catch (_) {
+          // The list is read from the server instead.
+        }
       }
 
       final langsTs = prefs.getInt('langs_updated_at');
@@ -108,10 +131,10 @@ class SettingsProvider extends ChangeNotifier {
         _timezonesUpdatedAt = DateTime.fromMillisecondsSinceEpoch(tzTs);
       }
 
-      notifyListeners();
+      _safeNotify();
     } catch (e) {
       _error = 'Failed to load settings: $e';
-      notifyListeners();
+      _safeNotify();
     }
   }
 
@@ -167,10 +190,10 @@ class SettingsProvider extends ChangeNotifier {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setBool('dark_mode', value);
       _isDarkMode = value;
-      notifyListeners();
+      _safeNotify();
     } catch (e) {
       _error = 'Failed to update dark mode: $e';
-      notifyListeners();
+      _safeNotify();
     }
   }
 
@@ -179,10 +202,10 @@ class SettingsProvider extends ChangeNotifier {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setBool('enable_notifications', value);
       _enableNotifications = value;
-      notifyListeners();
+      _safeNotify();
     } catch (e) {
       _error = 'Failed to update notifications: $e';
-      notifyListeners();
+      _safeNotify();
     }
   }
 
@@ -191,10 +214,10 @@ class SettingsProvider extends ChangeNotifier {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setBool('reduce_motion', value);
       _reduceMotion = value;
-      notifyListeners();
+      _safeNotify();
     } catch (e) {
       _error = 'Failed to update reduce motion: $e';
-      notifyListeners();
+      _safeNotify();
     }
   }
 
@@ -208,7 +231,7 @@ class SettingsProvider extends ChangeNotifier {
 
   Future<void> fetchAvailableLanguages({bool markManual = false}) async {
     _isLoadingLanguages = true;
-    notifyListeners();
+    _safeNotify();
 
     try {
       final result = await OdooSessionManager.callKwWithCompany({
@@ -240,13 +263,13 @@ class SettingsProvider extends ChangeNotifier {
       }
     } finally {
       _isLoadingLanguages = false;
-      notifyListeners();
+      _safeNotify();
     }
   }
 
   Future<void> fetchAvailableCurrencies({bool markManual = false}) async {
     _isLoadingCurrencies = true;
-    notifyListeners();
+    _safeNotify();
 
     try {
       final result = await OdooSessionManager.callKwWithCompany({
@@ -277,13 +300,13 @@ class SettingsProvider extends ChangeNotifier {
       }
     } finally {
       _isLoadingCurrencies = false;
-      notifyListeners();
+      _safeNotify();
     }
   }
 
   Future<void> fetchAvailableTimezones({bool markManual = false}) async {
     _isLoadingTimezones = true;
-    notifyListeners();
+    _safeNotify();
 
     try {
       final result = await OdooSessionManager.callKwWithCompany({
@@ -325,7 +348,7 @@ class SettingsProvider extends ChangeNotifier {
       }
     } finally {
       _isLoadingTimezones = false;
-      notifyListeners();
+      _safeNotify();
     }
   }
 
@@ -336,7 +359,7 @@ class SettingsProvider extends ChangeNotifier {
   Future<void> updateCurrency(String value) async {
     _selectedCurrency = value;
     await saveLocalSettings();
-    notifyListeners();
+    _safeNotify();
   }
 
   Future<void> updateTimezone(String value) async {
@@ -374,7 +397,7 @@ class SettingsProvider extends ChangeNotifier {
         if (timezone != null) _selectedTimezone = timezone;
 
         await saveLocalSettings();
-        notifyListeners();
+        _safeNotify();
       }
     } catch (e) {
       _error = 'Failed to update user preferences: $e';
@@ -408,13 +431,13 @@ class SettingsProvider extends ChangeNotifier {
 
   Future<void> calculateCacheSize() async {
     _cacheSize = 0.0;
-    notifyListeners();
+    _safeNotify();
   }
 
   Future<void> clearCache({Function? onClearProviderCaches}) async {
     try {
       _isLoading = true;
-      notifyListeners();
+      _safeNotify();
 
       if (onClearProviderCaches != null) {
         await onClearProviderCaches();
@@ -439,11 +462,11 @@ class SettingsProvider extends ChangeNotifier {
 
       _cacheSize = 0.0;
       _isLoading = false;
-      notifyListeners();
+      _safeNotify();
     } catch (e) {
       _error = 'Failed to clear cache: $e';
       _isLoading = false;
-      notifyListeners();
+      _safeNotify();
     }
   }
 }

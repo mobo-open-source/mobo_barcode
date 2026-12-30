@@ -78,8 +78,8 @@ class _FlashOverlayState extends State<FlashOverlay>
             builder: (context, child) {
               return IgnorePointer(
                 child: Container(
-                  color: widget.flashColor.withOpacity(
-                    0.7 * (1.0 - _animation.value),
+                  color: widget.flashColor.withValues(
+                    alpha: 0.7 * (1.0 - _animation.value),
                   ),
                 ),
               );
