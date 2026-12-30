@@ -1,4 +1,6 @@
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:flutter/services.dart';
+import 'package:local_auth/error_codes.dart' as auth_error;
 import 'package:local_auth/local_auth.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -7,6 +9,19 @@ import 'package:shared_preferences/shared_preferences.dart';
 class BiometricService {
   static LocalAuthentication? _localAuth;
   static bool _isInitialized = false;
+  static int _prompts = 0;
+  static Future<bool>? _unlocking;
+
+  /// Replaces the platform's authentication in tests.
+  @visibleForTesting
+  static set debugLocalAuth(LocalAuthentication auth) {
+    _localAuth = auth;
+    _isInitialized = true;
+  }
+
+  /// Whether a prompt is on screen. The device's PIN screen can send the app
+  /// to the background, which is not the user leaving it.
+  static bool get isPrompting => _prompts > 0;
 
   static Future<void> _ensureInitialized() async {
     if (!_isInitialized) {
@@ -68,6 +83,15 @@ class BiometricService {
       final bool isAvailable = await isBiometricAvailable();
       if (!isAvailable) return false;
 
+      return await _prompt(reason);
+    } catch (_) {
+      return false;
+    }
+  }
+
+  static Future<bool> _prompt(String reason) async {
+    _prompts++;
+    try {
       return await _localAuth!.authenticate(
         localizedReason: reason,
         options: const AuthenticationOptions(
@@ -76,11 +100,43 @@ class BiometricService {
           useErrorDialogs: true,
         ),
       );
-    } on PlatformException {
-      return false;
-    } catch (e) {
+    } finally {
+      _prompts--;
+    }
+  }
+
+  /// Asks for the biometrics or the device's own PIN, pattern or password, and
+  /// returns whether the app may open.
+  ///
+  /// A phone whose screen lock was removed has nothing left to ask for, and
+  /// the user could never get in again: the app lock is switched off instead,
+  /// and the app opens.
+  ///
+  /// Asking again while the prompt is open waits for that prompt: the platform
+  /// refuses a second one.
+  static Future<bool> unlock() {
+    return _unlocking ??= _unlock().whenComplete(() {
+      _unlocking = null;
+    });
+  }
+
+  static Future<bool> _unlock() async {
+    try {
+      await _ensureInitialized();
+      if (await _localAuth!.isDeviceSupported()) {
+        return await _prompt('Authenticate to unlock mobo Barcode');
+      }
+    } on PlatformException catch (e) {
+      // Some phones only say there is no screen lock once they are asked.
+      if (e.code != auth_error.passcodeNotSet &&
+          e.code != auth_error.notAvailable) {
+        return false;
+      }
+    } catch (_) {
       return false;
     }
+    await setBiometricEnabled(false);
+    return true;
   }
 
   /// Returns a human-readable label for a [BiometricType].
@@ -134,7 +190,7 @@ class BiometricService {
       case 'OtherOperatingSystem':
         return 'Biometric authentication is not supported on this platform';
       default:
-        return 'Biometric authentication failed: ${e.message ?? 'Unknown error'}';
+        return 'Biometric authentication failed. Please try again.';
     }
   }
 
@@ -144,6 +200,7 @@ class BiometricService {
       await _ensureInitialized();
       await _localAuth?.isDeviceSupported();
     } catch (_) {
+      // Asked again when the lock is actually needed.
     }
   }
 }

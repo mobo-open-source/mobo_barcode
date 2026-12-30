@@ -1,5 +1,7 @@
+import '../forms/app_input.dart';
 import 'package:flutter/material.dart';
 import 'package:hugeicons/hugeicons.dart';
+import 'package:mobo_barcode/core/theme/app_surfaces.dart';
 
 /// Common, theme-aware popup dialog used across the app
 /// Supports: title, description, optional input field, 1-2 action buttons, and optional leading icon.
@@ -18,6 +20,12 @@ class CommonDialog extends StatelessWidget {
   final bool topIconCentered;
   final Widget? body;
 
+  /// When set, a close (X) icon is shown at the right end of the title row and
+  /// calls this. Used by dialogs whose "Cancel" lives up there instead of in
+  /// the button row. Only applies to the left-aligned header, not
+  /// [topIconCentered].
+  final VoidCallback? onClose;
+
   const CommonDialog({
     super.key,
     required this.title,
@@ -33,20 +41,25 @@ class CommonDialog extends StatelessWidget {
     this.destructivePrimary = false,
     this.topIconCentered = false,
     this.body,
+    this.onClose,
   });
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final surfaces = context.surfaces;
     final isDark = theme.brightness == Brightness.dark;
     final primary = theme.primaryColor;
+    final accent = surfaces.accent;
+    final destructive = surfaces.danger;
 
-    final primaryBg =  primary;
-    final primaryFg = Colors.white;
+    final primaryBg = primary;
+    const primaryFg = Colors.white;
 
     return Dialog(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-      backgroundColor: isDark ? const Color(0xFF1E1E1E) : Colors.white,
+      backgroundColor: surfaces.dialog,
+      surfaceTintColor: Colors.transparent,
       child: Padding(
         padding: const EdgeInsets.all(20),
         child: Column(
@@ -59,13 +72,14 @@ class CommonDialog extends StatelessWidget {
                   child: Container(
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                      color:  primary.withOpacity(0.08),
+                      color: (destructivePrimary ? destructive : primary)
+                          .withValues(alpha: isDark ? 0.2 : 0.08),
                       borderRadius: BorderRadius.circular(30),
                     ),
                     child: HugeIcon(
-                     icon:  icon!,
+                      icon: icon!,
                       size: 26,
-                      color: destructivePrimary ? Colors.red : primary,
+                      color: destructivePrimary ? destructive : accent,
                     ),
                   ),
                 ),
@@ -77,7 +91,7 @@ class CommonDialog extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.w700,
-                  color: isDark ? Colors.white : Colors.black87,
+                  color: surfaces.textPrimary,
                 ),
               ),
               if (message != null && message!.trim().isNotEmpty) ...[
@@ -88,7 +102,7 @@ class CommonDialog extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 14,
                     height: 1.35,
-                    color: isDark ? Colors.grey[300] : Colors.grey[700],
+                    color: surfaces.textSecondary,
                   ),
                 ),
               ],
@@ -100,16 +114,18 @@ class CommonDialog extends StatelessWidget {
                     Container(
                       padding: const EdgeInsets.all(10),
                       decoration: BoxDecoration(
-                        color: (destructivePrimary ? Colors.red : primary).withOpacity(0.1),
+                        color: (destructivePrimary ? destructive : primary)
+                            .withValues(alpha: isDark ? 0.22 : 0.1),
                         borderRadius: BorderRadius.circular(8),
                         border: Border.all(
-                          color: (destructivePrimary ? Colors.red : primary).withOpacity(0.2),
+                          color: (destructivePrimary ? destructive : primary)
+                              .withValues(alpha: isDark ? 0.4 : 0.2),
                         ),
                       ),
                       child: HugeIcon(
-                       icon:  icon!,
+                        icon: icon!,
                         size: 20,
-                        color: destructivePrimary ? Colors.red : primary,
+                        color: destructivePrimary ? destructive : accent,
                       ),
                     ),
                     const SizedBox(width: 12),
@@ -120,10 +136,33 @@ class CommonDialog extends StatelessWidget {
                       style: TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.w700,
-                        color: isDark ? Colors.white : Colors.black87,
+                        color: surfaces.textPrimary,
                       ),
                     ),
                   ),
+                  if (onClose != null) ...[
+                    const SizedBox(width: 8),
+                    IconButton(
+                      onPressed: onClose,
+                      tooltip: 'Close',
+                      // Material 3 pads an IconButton out to a 48px target,
+                      // which floats the X away from the dialog's edge.
+                      padding: EdgeInsets.zero,
+                      constraints: const BoxConstraints.tightFor(
+                        width: 32,
+                        height: 32,
+                      ),
+                      style: IconButton.styleFrom(
+                        minimumSize: const Size(32, 32),
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      ),
+                      icon: Icon(
+                        Icons.close,
+                        size: 22,
+                        color: surfaces.iconMuted,
+                      ),
+                    ),
+                  ],
                 ],
               ),
               if (message != null && message!.trim().isNotEmpty) ...[
@@ -133,35 +172,22 @@ class CommonDialog extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 14,
                     height: 1.35,
-                    color: isDark ? Colors.grey[300] : Colors.grey[700],
+                    color: surfaces.textSecondary,
                   ),
                 ),
               ],
             ],
-            if (body != null) ...[
-              const SizedBox(height: 12),
-              body!,
-            ],
+            if (body != null) ...[const SizedBox(height: 12), body!],
             if (showInput) ...[
               const SizedBox(height: 14),
               TextField(
                 controller: controller,
                 autofocus: true,
-                decoration: InputDecoration(
-                  hintText: inputHint ?? 'Placeholder',
-                  filled: true,
-                  fillColor: isDark ? Colors.grey[850] : Colors.grey[50],
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                    borderSide: BorderSide(
-                      color: isDark ? Colors.grey[700]! : Colors.grey[300]!,
-                    ),
-                  ),
-                  focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                    borderSide: BorderSide(color: primary, width: 2),
-                  ),
+                style: AppInput.textStyle(context),
+                cursorColor: AppInput.iconColor(context),
+                decoration: AppInput.decoration(
+                  context,
+                  hint: inputHint ?? 'Placeholder',
                 ),
               ),
             ],
@@ -174,17 +200,21 @@ class CommonDialog extends StatelessWidget {
                       onPressed: onSecondary,
                       style: OutlinedButton.styleFrom(
                         padding: const EdgeInsets.symmetric(vertical: 12),
-                        side: BorderSide(
-                          color: isDark ? Colors.grey[600]! : Colors.grey[300]!,
+                        side: BorderSide(color: primary),
+                        backgroundColor: Colors.transparent,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
                         ),
-                        backgroundColor: isDark ? const Color(0xFF1E1E1E) : Colors.white,
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                         textStyle: const TextStyle(fontWeight: FontWeight.w600),
                       ),
-                      child: Text(
-                        secondaryLabel!,
-                        style: TextStyle(
-                          color: isDark ? Colors.grey[300] : Colors.black87,
+                      // Two labels share one row; scale down rather than wrap
+                      // on a narrow screen ("Create Backorder").
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          secondaryLabel!,
+                          maxLines: 1,
+                          style: TextStyle(color: primary),
                         ),
                       ),
                     ),
@@ -199,10 +229,15 @@ class CommonDialog extends StatelessWidget {
                       foregroundColor: primaryFg,
                       elevation: 0,
                       padding: const EdgeInsets.symmetric(vertical: 12),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
                       textStyle: const TextStyle(fontWeight: FontWeight.w700),
                     ),
-                    child: Text(primaryLabel),
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(primaryLabel, maxLines: 1),
+                    ),
                   ),
                 ),
               ],
@@ -221,7 +256,7 @@ class CommonDialog extends StatelessWidget {
     String confirmText = 'Confirm',
     String cancelText = 'Cancel',
     bool destructive = false,
-        List<List<dynamic>>? icon,
+    List<List<dynamic>>? icon,
   }) {
     return showDialog<bool>(
       context: context,
@@ -245,7 +280,7 @@ class CommonDialog extends StatelessWidget {
     String placeholder = 'Enter value',
     String confirmText = 'Confirm',
     String cancelText = 'Cancel',
-        List<List<dynamic>>? icon,
+    List<List<dynamic>>? icon,
   }) {
     final controller = TextEditingController();
     return showDialog<String>(

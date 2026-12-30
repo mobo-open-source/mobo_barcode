@@ -5,7 +5,12 @@ import 'package:provider/provider.dart';
 import '../providers/login_provider.dart';
 import 'credentials_screen.dart';
 import '../../../core/routing/page_transition.dart';
+import '../../../core/services/barcode_access_service.dart';
 import 'login_layout.dart';
+import 'package:mobo_barcode/core/theme/app_surfaces.dart';
+import '../../../shared/widgets/dialogs/access_denied_dialog.dart';
+import '../utils/sign_in_navigation.dart';
+import '../../../shared/widgets/snackbars/custom_snackbar.dart';
 
 /// First screen of the login flow where the user enters a server URL and
 /// selects a database. On success it pushes [CredentialsScreen].
@@ -14,7 +19,23 @@ class ServerSetupScreen extends StatefulWidget {
   /// existing session.
   final bool isAddingAccount;
 
-  const ServerSetupScreen({super.key, this.isAddingAccount = false});
+  /// Why the user was brought back here instead of being signed in — an
+  /// expired database found at app start or on resume. Shown under the form
+  /// until the server, protocol or database is changed.
+  final String? initialError;
+
+  /// Also says [initialError] in a snackbar once the screen is up, for a
+  /// sign-out the user did not ask for (the server ended the session): the
+  /// line under the form gives way to the screen's own errors, such as a
+  /// database lookup that fails, and this must still be read.
+  final bool announceInitialError;
+
+  const ServerSetupScreen({
+    super.key,
+    this.isAddingAccount = false,
+    this.initialError,
+    this.announceInitialError = false,
+  });
 
   @override
   State<ServerSetupScreen> createState() => _ServerSetupScreenState();
@@ -32,12 +53,41 @@ class _ServerSetupScreenState extends State<ServerSetupScreen>
 
   String? inlineError;
 
+  /// Why the server and database last chosen here cannot be signed in to — an
+  /// expired database, which is only learned after the password is accepted.
+  ///
+  /// Kept apart from [inlineError], which mirrors the provider's own errors:
+  /// loading the database list clears those, and that load starts by itself
+  /// when the last-used server is restored, so the message would vanish the
+  /// moment the screen opened. Cleared only when the user changes the server,
+  /// protocol or database, since the message is about that choice.
+  String? _notice;
+
+  /// How long the URL field must sit untouched before the database list is
+  /// fetched, so typing a server address does not hit the network per keystroke.
+  static const _urlTypingPause = Duration(seconds: 1);
+
   Timer? _urlDebounce;
   bool _awaitingSuggestionSelection = false;
 
   @override
   void initState() {
     super.initState();
+    _notice = widget.initialError;
+    final announce = widget.initialError;
+    if (widget.announceInitialError && announce != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        CustomSnackbar.show(
+          context: context,
+          title: 'Signed out',
+          message: announce,
+          type: SnackbarType.warning,
+          duration: const Duration(seconds: 5),
+        );
+      });
+    }
+
     _databaseFadeController = AnimationController(
       duration: const Duration(milliseconds: 300),
       vsync: this,
@@ -50,6 +100,21 @@ class _ServerSetupScreenState extends State<ServerSetupScreen>
       parent: _databaseFadeController,
       curve: Curves.easeInOut,
     ));
+
+    // Set by AppEntry when an already-logged-in session fails the access
+    // check on resume and gets signed out. Shown as a blocking notice, the same
+    // as "Module Missing", rather than a snackbar that vanishes unread. It is
+    // consumed here, once: the account is already signed out, so the notice
+    // cannot come back on the next app start.
+    final signOutDenial = BarcodeAccessService.consumePendingSignOutDenial();
+    if (signOutDenial != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        // Already on the configuration screen, so closing the notice is all
+        // "Back to Login" has to do.
+        showAccessDeniedDialog(context, denial: signOutDenial);
+      });
+    }
   }
 
   @override
@@ -67,24 +132,51 @@ class _ServerSetupScreenState extends State<ServerSetupScreen>
     }
   }
 
-  void _goToCredentials(LoginProvider provider) {
-    Navigator.push(
+  /// Drops [_notice] because the user changed what it was about.
+  void _clearNotice() {
+    if (_notice != null) setState(() => _notice = null);
+  }
+
+  Future<void> _goToCredentials(LoginProvider provider) async {
+    // Whatever was said about the last attempt is not about this one.
+    _clearNotice();
+
+    // Pressing Next does not take focus off the URL field, and a screen gives
+    // focus back to the field it last had when it is returned to — so coming
+    // back from the sign-in screens (with a message, or with Back) reopened the
+    // keyboard on its own.
+    //
+    // Unfocused through the focused field itself, not `FocusScope.of(context)`:
+    // the latter drops the keyboard but clears the history of the scope
+    // *above* this screen, so this screen still remembers its URL field and
+    // hands focus straight back to it. The field's own `unfocus` clears this
+    // screen's history.
+    FocusManager.instance.primaryFocus?.unfocus();
+
+    // The sign-in screens say nothing about an expired database themselves:
+    // they pop with the message and it is shown here, where the user can pick
+    // another server or database.
+    final message = await Navigator.push<String>(
       context,
-      dynamicRoute(
+      dynamicRoute<String>(
         context,
         CredentialsScreen(
           url: provider.getFullUrl(),
-          database: provider.database!,
+          database: provider.databaseForSignIn,
           isAddingAccount: widget.isAddingAccount,
+          fromServerSetup: true,
         ),
+        settings: const RouteSettings(name: SignInRoutes.credentials),
       ),
     );
+
+    if (message != null && mounted) setState(() => _notice = message);
   }
 
   bool _canProceedToCredentials(LoginProvider provider) {
     return provider.urlController.text.trim().isNotEmpty &&
-        provider.database != null &&
-        provider.database!.isNotEmpty &&
+        (provider.autoDatabase ||
+            (provider.database != null && provider.database!.isNotEmpty)) &&
         !provider.isLoadingDatabases &&
         provider.urlCheck;
   }
@@ -126,6 +218,7 @@ class _ServerSetupScreenState extends State<ServerSetupScreen>
                       enableSuggestions: !provider.isLoadingDatabases &&
                           !(provider.urlCheck && provider.dropdownItems.isNotEmpty),
                       onSuggestionSelected: (String selection) {
+                        _clearNotice();
                         provider.setUrlFromFullUrl(selection);
 
                         provider.seedUrlToHistory(selection);
@@ -139,8 +232,8 @@ class _ServerSetupScreenState extends State<ServerSetupScreen>
 
                         if (domain.trim().isNotEmpty) {
                           _urlDebounce?.cancel();
-                          if (!provider.isLoadingDatabases &&
-                              provider.isValidUrl(domain)) {
+                          // Also while a check runs: it is of another address.
+                          if (provider.isValidUrl(domain)) {
                             setState(() {
                               dbHasError = false;
                               inlineError = null;
@@ -166,12 +259,12 @@ class _ServerSetupScreenState extends State<ServerSetupScreen>
                             dbHasError = false;
                             _shouldValidate = false;
                           });
+                          // The field strips the typed protocol and calls
+                          // onChanged right after this, which schedules the
+                          // fetch behind the typing pause. Fetching here too
+                          // would skip that pause and load the list twice.
                           _urlDebounce?.cancel();
-                          final trimmed = provider.urlController.text.trim();
-                          if (trimmed.isNotEmpty && provider.isValidUrl(trimmed)) {
-                            provider.formKey.currentState?.validate();
-                            provider.fetchDatabaseList();
-                          }
+                          provider.formKey.currentState?.validate();
                         },
                         autovalidateMode: _shouldValidate
                             ? AutovalidateMode.onUserInteraction
@@ -186,15 +279,24 @@ class _ServerSetupScreenState extends State<ServerSetupScreen>
                           return null;
                         },
                         onChanged: (val) {
+                          // The error belongs to the address that was typed
+                          // before this edit. Cleared on the provider as well,
+                          // or build() copies it back after every keystroke.
+                          provider.clearError();
+                          // Nor may an answer for that address still come in.
+                          provider.clearSettledDatabase();
+
                           final newUrlHasError = val.isEmpty;
                           if (urlHasError != newUrlHasError ||
                               dbHasError ||
                               inlineError != null ||
+                              _notice != null ||
                               _shouldValidate) {
                             setState(() {
                               urlHasError = newUrlHasError;
                               dbHasError = false;
                               inlineError = null;
+                              _notice = null;
                               _shouldValidate = false;
                             });
                             provider.formKey.currentState?.validate();
@@ -205,8 +307,7 @@ class _ServerSetupScreenState extends State<ServerSetupScreen>
                           if (trimmed.isEmpty) {
                             provider.fetchDatabaseList();
                           } else {
-                            _urlDebounce =
-                                Timer(const Duration(milliseconds: 700), () {
+                            _urlDebounce = Timer(_urlTypingPause, () {
                               if (!mounted) return;
                               if (_awaitingSuggestionSelection) {
                                 return;
@@ -225,7 +326,9 @@ class _ServerSetupScreenState extends State<ServerSetupScreen>
                           }
                         },
                         onProtocolChanged: (protocol) {
+                          _clearNotice();
                           provider.setProtocol(protocol);
+                          provider.clearSettledDatabase();
                           final trimmed = provider.urlController.text.trim();
                           if (trimmed.isNotEmpty &&
                               provider.isValidUrl(trimmed)) {
@@ -277,6 +380,7 @@ class _ServerSetupScreenState extends State<ServerSetupScreen>
                                               dbHasError =
                                                   (val == null || val.isEmpty);
                                               inlineError = null;
+                                              _notice = null;
                                             });
                                             provider.formKey.currentState
                                                 ?.validate();
@@ -305,7 +409,10 @@ class _ServerSetupScreenState extends State<ServerSetupScreen>
                       },
                     ),
 
-                    LoginErrorDisplay(error: inlineError),
+                    LoginInsecureProtocolNote(
+                      protocol: provider.selectedProtocol,
+                    ),
+                    LoginErrorDisplay(error: inlineError ?? _notice),
 
                     LoginButton(
                       text: 'Next',
@@ -386,7 +493,9 @@ class _CustomAutocompleteFieldState extends State<_CustomAutocompleteField> {
           } else if (_overlayEntry != null) {
             try {
               _overlayEntry!.markNeedsBuild();
-            } catch (_) {}
+            } catch (_) {
+              // The list is already on its way out.
+            }
           }
         });
       }
@@ -479,7 +588,9 @@ class _CustomAutocompleteFieldState extends State<_CustomAutocompleteField> {
       } else {
         try {
           _overlayEntry!.markNeedsBuild();
-        } catch (_) {}
+        } catch (_) {
+          // The list is already on its way out.
+        }
       }
     } else if (_filteredSuggestions.isNotEmpty) {
       _showSuggestionsOverlay();
@@ -509,10 +620,11 @@ class _CustomAutocompleteFieldState extends State<_CustomAutocompleteField> {
         renderBox?.size.width ?? (MediaQuery.of(context).size.width - 48);
 
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final backgroundColor = isDark ? const Color(0xFF2D2D2D) : Colors.white;
+    final surfaces = context.surfaces;
+    final backgroundColor = surfaces.card;
     final textColor = isDark ? Colors.white : Colors.black87;
     final hoverColor =
-        isDark ? Colors.white.withOpacity(0.1) : Colors.black.withOpacity(0.05);
+        isDark ? Colors.white.withValues(alpha: 0.1) : Colors.black.withValues(alpha: 0.05);
 
     _overlayEntry = OverlayEntry(
       builder: (overlayContext) => Positioned(
@@ -525,14 +637,14 @@ class _CustomAutocompleteFieldState extends State<_CustomAutocompleteField> {
             elevation: 12.0,
             color: backgroundColor,
             borderRadius: BorderRadius.circular(12),
-            shadowColor: Colors.black.withOpacity(0.2),
+            shadowColor: Colors.black.withValues(alpha: 0.2),
             child: Container(
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(12),
                 border: Border.all(
                   color: isDark
-                      ? Colors.white.withOpacity(0.1)
-                      : Colors.black.withOpacity(0.1),
+                      ? Colors.white.withValues(alpha: 0.1)
+                      : Colors.black.withValues(alpha: 0.1),
                   width: 1,
                 ),
               ),

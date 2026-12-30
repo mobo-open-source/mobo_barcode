@@ -6,11 +6,7 @@ class MoboToggle extends StatelessWidget {
   final bool value;
   final ValueChanged<bool>? onChanged;
 
-  const MoboToggle({
-    super.key,
-    required this.value,
-    this.onChanged,
-  });
+  const MoboToggle({super.key, required this.value, this.onChanged});
 
   @override
   Widget build(BuildContext context) {
@@ -30,13 +26,15 @@ class MoboToggle extends StatelessWidget {
             borderRadius: BorderRadius.circular(16),
             color: value
                 ? AppTheme.primaryColor
-                : (isDark ? Colors.transparent : AppTheme.primaryColor.withOpacity(0.06)),
+                : (isDark
+                      ? Colors.transparent
+                      : AppTheme.primaryColor.withValues(alpha: 0.06)),
             border: Border.all(
               color: value
                   ? AppTheme.primaryColor
                   : (isDark
-                      ? Colors.grey[400]!
-                      : AppTheme.primaryColor.withOpacity(1)),
+                        ? AppTheme.primaryColor
+                        : AppTheme.primaryColor.withValues(alpha: 1)),
               width: 2,
             ),
           ),
@@ -55,7 +53,7 @@ class MoboToggle extends StatelessWidget {
                 color: value ? Colors.white : AppTheme.primaryColor,
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.black.withOpacity(0.15),
+                    color: Colors.black.withValues(alpha: 0.15),
                     blurRadius: 4,
                     offset: const Offset(0, 2),
                   ),

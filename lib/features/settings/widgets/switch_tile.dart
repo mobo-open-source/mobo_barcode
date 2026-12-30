@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:hugeicons/hugeicons.dart';
 import '../../../shared/widgets/toggles/mobo_toggle.dart';
+import 'package:mobo_barcode/core/theme/app_surfaces.dart';
 
 /// A settings list tile with an icon, title, subtitle, and a [MoboToggle] for boolean preferences.
 class SwitchTile extends StatelessWidget {
@@ -21,22 +22,22 @@ class SwitchTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final surfaces = context.surfaces;
 
     return ListTile(
-      leading: HugeIcon(icon: icon, color: isDark ? Colors.grey[400] : Colors.grey[600]),
+      leading: HugeIcon(icon: icon, color: surfaces.textSecondary),
       title: Text(
         title,
         style: TextStyle(
           fontWeight: FontWeight.w500,
-          color: isDark ? Colors.white : Colors.black87,
+          color: surfaces.textPrimary,
         ),
       ),
       subtitle: Text(
         subtitle,
         style: TextStyle(
           fontSize: 13,
-          color: isDark ? Colors.grey[400] : Colors.grey[600],
+          color: surfaces.textSecondary,
         ),
       ),
       trailing: MoboToggle(

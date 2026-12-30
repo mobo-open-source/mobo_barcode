@@ -13,6 +13,7 @@ Mobo Barcode is a robust mobile solution designed to seamlessly integrate with O
 
 ###  Barcode & QR Scanning
 - **Live Camera Scanning**: Instant barcode and QR code recognition using the device camera.
+- **Lots, Serials & Packages**: Lot numbers, serial numbers, packages, packagings and GS1 barcodes are read during transfers, counts and production.
 - **Scan-to-Action Routing**: A single scan automatically routes to the correct workflow — product lookup, stock picking, or inventory count.
 - **Audio & Haptic Feedback**: Audible beep and haptic vibration on every successful scan for hands-free, heads-up warehouse usage.
 - **Flash Overlay**: Visual flash confirmation on each scan for high-ambient-light environments.
@@ -44,7 +45,8 @@ Mobo Barcode is a robust mobile solution designed to seamlessly integrate with O
 - **Smart Filtering**: Advanced filtering options to quickly locate specific products or stock entries.
 
 ###  Security & User Experience
-- **Biometric Authentication**: Secure and fast login using fingerprint or Face ID.
+- **App Lock**: Fingerprint or Face ID when the app is opened and when it is returned to.
+- **Certificate Check**: A server with an unknown certificate is only used after you have approved that certificate.
 - **2-Factor Authentication (2FA)**: Full TOTP support for Odoo accounts with 2FA enabled.
 - **Multi-Account Support**: Store and switch between multiple Odoo accounts and databases instantly.
 - **Multi-Company Support**: Select and switch active company; all operations respect the active company context.
@@ -81,14 +83,13 @@ Mobo Barcode is built using modern technologies to ensure reliability and perfor
 
 ##  Supported Odoo Versions
 
-Tested and verified on:
-- **Odoo version 17 - 19** (Enterprise)
+- **Odoo 16 to 20** (Enterprise, with the Barcode app installed)
 
 ##  Getting Started
 
 ### Prerequisites
 - Flutter SDK (Latest Stable)
-- Odoo Instance (v17 or higher recommended)
+- An Odoo Enterprise server, version 16 to 20, with the Barcode app installed
 - Android Studio or VS Code
 
 ### Installation
@@ -138,7 +139,6 @@ To get started with Mobo Barcode:
 
 Future improvements planned for Mobo Barcode:
 - [ ] **Offline Support**: Queue operations locally and sync automatically when connectivity is restored.
-- [ ] **Lot & Serial Number Scanning**: Scan lot and serial numbers during picking and inventory count flows.
 - [ ] **Replenishment Management**: Trigger and manage replenishment rules directly from the app.
 - [ ] **AI Support**: Intelligent stock predictions and optimised replenishment suggestions.
 - [ ] **Tablet Layout**: Optimised split-pane UI for tablet and landscape usage.
@@ -151,6 +151,8 @@ We welcome contributions to improve Mobo Barcode!
 3. Commit your changes (`git commit -m 'Add NewFeature'`).
 4. Push to the branch (`git push origin feature/NewFeature`).
 5. Open a Pull Request.
+
+Please read [CONTRIBUTING.md](CONTRIBUTING.md) first. Report security problems as described in [SECURITY.md](SECURITY.md).
 
 ##  License
 See the [LICENSE](LICENSE) file for the main license and [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md) for details on included dependencies and their respective licenses.

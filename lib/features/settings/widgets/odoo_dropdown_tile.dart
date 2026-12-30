@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hugeicons/hugeicons.dart';
+import 'package:mobo_barcode/core/theme/app_surfaces.dart';
 
 /// A settings list tile that presents an Odoo-backed dropdown for selecting a value such as language or timezone.
 class OdooDropdownTile extends StatelessWidget {
@@ -14,6 +15,9 @@ class OdooDropdownTile extends StatelessWidget {
   final String valueKey;
   final DateTime? lastUpdated;
 
+  /// When true, shows the current value as plain text instead of a dropdown.
+  final bool readOnly;
+
   const OdooDropdownTile({
     super.key,
     required this.title,
@@ -26,6 +30,7 @@ class OdooDropdownTile extends StatelessWidget {
     required this.displayKey,
     required this.valueKey,
     this.lastUpdated,
+    this.readOnly = false,
   });
 
   String _formatLastUpdated(DateTime? dt) {
@@ -40,7 +45,7 @@ class OdooDropdownTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final surfaces = context.surfaces;
 
     final bool hasCurrent = options.any(
       (option) => option[valueKey] == selectedValue,
@@ -56,14 +61,14 @@ class OdooDropdownTile extends StatelessWidget {
       leading: HugeIcon(
         icon:
         icon,
-        color: isDark ? Colors.grey[400] : Colors.black,
+        color: surfaces.iconMuted,
         size: 22,
       ),
       title: Text(
         title,
         style: TextStyle(
           fontWeight: FontWeight.w500,
-          color: isDark ? Colors.white : Colors.black87,
+          color: surfaces.textPrimary,
         ),
         overflow: TextOverflow.ellipsis,
         maxLines: 1,
@@ -75,7 +80,7 @@ class OdooDropdownTile extends StatelessWidget {
             subtitle,
             style: TextStyle(
               fontSize: 12,
-              color: isDark ? Colors.grey[400] : Colors.grey[600],
+              color: surfaces.textSecondary,
             ),
           ),
           if (lastUpdated != null)
@@ -85,7 +90,7 @@ class OdooDropdownTile extends StatelessWidget {
                 'Last updated • ${_formatLastUpdated(lastUpdated)}',
                 style: TextStyle(
                   fontSize: 11,
-                  color: isDark ? Colors.grey[500] : Colors.grey[500],
+                  color: surfaces.textTertiary,
                 ),
               ),
             ),
@@ -101,6 +106,22 @@ class OdooDropdownTile extends StatelessWidget {
                   height: 20,
                   child: CircularProgressIndicator(strokeWidth: 2),
                 ),
+              ),
+            )
+          : readOnly
+          ? SizedBox(
+              width: MediaQuery.of(context).size.width * .35,
+              child: Text(
+                effectiveOptions
+                    .firstWhere(
+                      (o) => o[valueKey] == selectedValue,
+                      orElse: () => {displayKey: selectedValue ?? ''},
+                    )[displayKey]
+                    .toString(),
+                textAlign: TextAlign.right,
+                overflow: TextOverflow.ellipsis,
+                maxLines: 2,
+                style: TextStyle(fontSize: 14, color: surfaces.textPrimary),
               ),
             )
           : SizedBox(
@@ -127,7 +148,7 @@ class OdooDropdownTile extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           fontSize: 14,
-                          color: isDark ? Colors.white : Colors.black87,
+                          color: surfaces.textPrimary,
                         ),
                       ),
                     );
@@ -144,7 +165,7 @@ class OdooDropdownTile extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         fontSize: 14,
-                        color: isDark ? Colors.white : Colors.black87,
+                        color: surfaces.textPrimary,
                       ),
                     ),
                   );

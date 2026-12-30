@@ -4,6 +4,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mobo_barcode/features/operations/models/picking_model.dart';
 import 'package:mobo_barcode/features/operations/providers/operation_pickings_provider.dart';
+import 'package:mobo_barcode/features/operations/services/operations_service.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../services/fake_operation_services.dart';
@@ -60,7 +61,7 @@ void main(){
     expect(picking.partnerName, 'Customer A');
     expect(picking.fromLocationName, 'Stock');
     expect(picking.toLocationName, 'Customer');
-    expect(picking.picking_type_id, 5);
+    expect(picking.pickingTypeId, 5);
     expect(picking.scheduledDate, isNotNull);
   });
 
@@ -165,10 +166,10 @@ void main(){
 
     expect(provider.query, '');
     expect(provider.selectedStates, []);
-    expect(provider.groupSummary, {});
+    expect(provider.groups, []);
   });
 
-  test('fetchGroupSummary updates groupSummary', () async {
+  test('fetchGroupSummary updates groups', () async {
     provider.setGroupBy('state');
     when(() => services.fetchGroupSummary(
       pickingTypeId: any(named: 'pickingTypeId'),
@@ -177,21 +178,40 @@ void main(){
       states: any(named: 'states'),
       startDate: any(named: 'startDate'),
       endDate: any(named: 'endDate'),
-    )).thenAnswer((_) async => {'assigned': 5});
+    )).thenAnswer((_) async => [
+      const PickingGroup(key: 'assigned', label: 'Ready', count: 5, domain: []),
+    ]);
 
     await provider.fetchGroupSummary();
-    expect(provider.groupSummary['assigned'], 5);
+    expect(provider.groups.firstWhere((g) => g.key == 'assigned').count, 5);
   });
   test('loadGroupTransfers loads group data', () async {
     provider.setGroupBy('state');
+
+    const group = PickingGroup(
+      key: 'assigned',
+      label: 'Ready',
+      count: 2,
+      domain: [
+        ['state', '=', 'assigned'],
+      ],
+    );
+    when(() => services.fetchGroupSummary(
+      pickingTypeId: any(named: 'pickingTypeId'),
+      groupByField: 'state',
+      searchQuery: any(named: 'searchQuery'),
+      states: any(named: 'states'),
+      startDate: any(named: 'startDate'),
+      endDate: any(named: 'endDate'),
+    )).thenAnswer((_) async => [group]);
+    await provider.fetchGroupSummary();
+
     when(() => services.fetchPickings(
       pickingTypeId: any(named: 'pickingTypeId'),
       limit: 100,
       offset: 0,
       searchQuery: any(named: 'searchQuery'),
-      states: ['assigned'],
-      startDate: any(named: 'startDate'),
-      endDate: any(named: 'endDate'),
+      domainOverride: any(named: 'domainOverride'),
     )).thenAnswer((_) async => fakePickings(2));
 
     await provider.loadGroupTransfers('assigned');
@@ -258,7 +278,7 @@ void main(){
 
     await provider.loadManufacturing(
       states: ['progress'],
-      MO: ['assigned'],
+      orderStates: ['assigned'],
     );
     expect(provider.selectedManufactureState, ['progress']);
   });

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hugeicons/hugeicons.dart';
+import 'package:mobo_barcode/core/theme/app_surfaces.dart';
 
 /// A list tile with an icon, title, subtitle, and optional trailing widget for navigable or destructive actions.
 class ActionTile extends StatelessWidget {
@@ -22,13 +23,13 @@ class ActionTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final surfaces = context.surfaces;
     final Color titleColor = destructive
         ? const Color(0xFFD32F2F)
-        : (isDark ? Colors.white : Colors.black87);
+        : (surfaces.textPrimary);
     final Color iconColor = destructive
         ? const Color(0xFFD32F2F)
-        : (isDark ? Colors.grey[400]! : Colors.grey[600]!);
+        : (surfaces.textSecondary);
 
     return ListTile(
       leading: HugeIcon(icon: icon, color: iconColor),
@@ -41,10 +42,7 @@ class ActionTile extends StatelessWidget {
       ),
       subtitle: Text(
         subtitle,
-        style: TextStyle(
-          fontSize: 13,
-          color: isDark ? Colors.grey[400] : Colors.grey[600],
-        ),
+        style: TextStyle(fontSize: 13, color: surfaces.textSecondary),
       ),
       trailing: trailing ?? const Icon(Icons.chevron_right_rounded),
       onTap: onTap,

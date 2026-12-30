@@ -54,6 +54,17 @@ class OdooErrorMapper {
     }
 
     if (raw.contains('Access Denied') || raw.contains('AccessError')) {
+      // res.partner grants write only to the "Contact Creation" group
+      // (base.group_partner_manager) — a plain internal user (base.group_user)
+      // gets read-only. That group backs any edit to phone, mobile, or the
+      // address, which live on res.partner rather than res.users, so this is
+      // the actual, common cause of a rejected profile save.
+      final lower = raw.toLowerCase();
+      if (lower.contains('res.partner') || lower.contains("'contact'")) {
+        return 'You don\'t have permission to update contact details (phone, '
+            'mobile, address). Ask your administrator to grant "Contact '
+            'Creation" access.';
+      }
       return 'Access Denied. You don\'t have permission to access this feature. Please contact your administrator to grant the necessary access rights.';
     }
 

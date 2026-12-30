@@ -1,39 +1,37 @@
-import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:mobo_barcode/shared/widgets/images/base64_image.dart';
 
+import 'package:mobo_barcode/core/theme/app_surfaces.dart';
 import '../model/stock_quant.dart';
 /// A card widget displaying a single [StockQuant] with product image, name, location, and available quantity.
 class ProductCard extends StatelessWidget {
   final StockQuant item;
 
+  /// Opens the product's details. The card is not tappable without it.
+  final VoidCallback? onTap;
+
   const ProductCard({
     super.key,
     required this.item,
+    this.onTap,
   });
 
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final surfaces = context.surfaces;
     final isDark = theme.brightness == Brightness.dark;
 
-
-    return Container(
+    final card = Container(
       margin: const EdgeInsets.only(bottom: 16),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: isDark? const Color(0xff1E1E1E):Colors.white70,
+        color: surfaces.card,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color:Colors.grey.shade100, width: 1),
-
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.05),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
-          ),
-        ],
+        border: Border.all(color: surfaces.border, width: 1),
+        boxShadow: surfaces.cardShadow,
       ),
 
       child: Row(
@@ -43,20 +41,21 @@ class ProductCard extends StatelessWidget {
             width: 80,
             height: 80,
             decoration: BoxDecoration(
-              color: Colors.grey.shade200,
+              color: surfaces.cardMuted,
               borderRadius: BorderRadius.circular(12),
             ),
             child: item.image == null
                 ? Icon(Icons.inventory_2_outlined,
-                color: Colors.grey.shade400)
+                color: surfaces.iconMuted)
                 : ClipRRect(
               borderRadius: BorderRadius.circular(12),
-              child: Image.memory(
-                base64.decode(item.image!),
-                fit: BoxFit.cover,
-                errorBuilder: (_, __, ___) => Icon(
+              child: Base64Image(
+                data: item.image!,
+                width: 80,
+                height: 80,
+                errorBuilder: (_) => Icon(
                   Icons.broken_image_outlined,
-                  color: Colors.grey.shade400,
+                  color: surfaces.iconMuted,
                 ),
               ),
             ),
@@ -71,7 +70,9 @@ class ProductCard extends StatelessWidget {
                 Text(
                   item.productName!.replaceAll(RegExp(r'\[.*?\]\s*'), ''),
                   style: TextStyle(
-                    color: theme.primaryColor,
+                    // The title is black (white in the dark theme), not the brand
+                    // colour: that is for the lot chip and the actions.
+                    color: surfaces.textPrimary,
                     fontWeight: FontWeight.bold,
                     fontSize: 16,
                   ),
@@ -87,13 +88,13 @@ class ProductCard extends StatelessWidget {
                     padding: const EdgeInsets.symmetric(
                         horizontal: 8, vertical: 2),
                     decoration: BoxDecoration(
-                      color: theme.primaryColor.withOpacity(0.1),
+                      color: theme.primaryColor.withValues(alpha: isDark ? 0.22 : 0.1),
                       borderRadius: BorderRadius.circular(4),
                     ),
                     child: Text(
                       'Lot/series: ${item.lotName}',
                       style: TextStyle(
-                        color: theme.primaryColor,
+                        color: surfaces.accent,
                         fontSize: 12,
                         fontWeight: FontWeight.w500,
                       ),
@@ -110,13 +111,17 @@ class ProductCard extends StatelessWidget {
                       style: TextStyle(
                         fontWeight: FontWeight.bold,
                         fontSize: 16,
-                        color: item.availableQuantity!<0? Colors.red:Colors.black
+                        color: item.availableQuantity! < 0
+                            ? surfaces.danger
+                            : surfaces.textPrimary,
                       ),
                     ),
                     Text(
                       '/${item.quantity}',
                       style: TextStyle(
-                        color: item.availableQuantity!<0? Colors.red:Colors.grey.shade600,
+                        color: item.availableQuantity! < 0
+                            ? surfaces.danger
+                            : surfaces.textSecondary,
                         fontSize: 14,
 
 
@@ -132,14 +137,14 @@ class ProductCard extends StatelessWidget {
                   const SizedBox(height: 8),
                   Row(
                     children: [
-                      const Icon(Icons.inventory, size: 14),
+                      Icon(Icons.inventory, size: 14, color: surfaces.iconMuted),
                       const SizedBox(width: 6),
                       Expanded(
                         child: Text(
                           item.packageName!,
                           style: TextStyle(
                             fontSize: 11,
-                            color: Colors.grey.shade600,
+                            color: surfaces.textTertiary,
                           ),
                         ),
                       ),
@@ -151,6 +156,14 @@ class ProductCard extends StatelessWidget {
           ),
         ],
       ),
+    );
+    if (onTap == null) return card;
+    // The margin sits inside the card, so the ripple stops at its edge and the
+    // gap between cards is not tappable.
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
+      child: card,
     );
   }
 }

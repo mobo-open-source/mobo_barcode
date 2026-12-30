@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:hugeicons/hugeicons.dart';
 
+import 'package:mobo_barcode/core/theme/app_surfaces.dart';
+
 /// A card displaying the user's avatar, name, email, and optional job title with an optional camera button for photo updates.
 class ProfileHeaderCard extends StatelessWidget {
   final String name;
@@ -27,7 +29,7 @@ class ProfileHeaderCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
+    final surfaces = context.surfaces;
     double rs(double size) {
       final w = MediaQuery.of(context).size.width;
       final scale = (w / 390.0).clamp(0.85, 1.2);
@@ -44,14 +46,11 @@ class ProfileHeaderCard extends StatelessWidget {
         errorBuilder: (context, error, stackTrace) {
           return CircleAvatar(
             radius: 34,
-            backgroundColor:
-            isDark ? Colors.grey[700] : Colors.grey[300],
+            backgroundColor: surfaces.cardMuted,
             child: HugeIcon(
               icon: HugeIcons.strokeRoundedUserCircle,
               size: 30,
-              color: isDark
-                  ? Colors.grey[500]
-                  : Colors.grey[600],
+              color: surfaces.iconMuted,
             ),
           );
         },
@@ -59,11 +58,11 @@ class ProfileHeaderCard extends StatelessWidget {
     )
         : CircleAvatar(
             radius: 34,
-            backgroundColor: isDark ? Colors.grey[700] : Colors.grey[300],
+            backgroundColor: surfaces.cardMuted,
             child: HugeIcon(
               icon:HugeIcons.strokeRoundedUserCircle,
               size: 30,
-              color: isDark ? Colors.grey[500] : Colors.grey[600],
+              color: surfaces.iconMuted,
             ),
           );
 
@@ -73,14 +72,7 @@ class ProfileHeaderCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: theme.primaryColor,
         borderRadius: BorderRadius.circular(12),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.05),
-            blurRadius: 16,
-            spreadRadius: 2,
-            offset: const Offset(0, 6),
-          ),
-        ],
+        boxShadow: surfaces.sectionShadow,
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
@@ -94,7 +86,10 @@ class ProfileHeaderCard extends StatelessWidget {
                   child: Container(
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      border: Border.all(color: Colors.grey[200]!, width: 2),
+                      border: Border.all(
+                        color: Colors.white.withValues(alpha: 0.35),
+                        width: 2,
+                      ),
                     ),
                     child: photoWidget,
                   ),
@@ -112,10 +107,13 @@ class ProfileHeaderCard extends StatelessWidget {
                         decoration: BoxDecoration(
                           color: const Color(0xFF4CAF50),
                           shape: BoxShape.circle,
-                          border: Border.all(color: Colors.white, width: 2),
+                          border: Border.all(
+                            color: theme.primaryColor,
+                            width: 2,
+                          ),
                           boxShadow: [
                             BoxShadow(
-                              color: Colors.black.withOpacity(0.15),
+                              color: Colors.black.withValues(alpha: 0.25),
                               blurRadius: 8,
                               offset: const Offset(0, 2),
                             ),

@@ -1,161 +1,127 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:lottie/lottie.dart';
 import '../../../core/services/error_manager.dart';
+import '../../../core/theme/app_surfaces.dart';
 
-/// Universal error display widget that uses ErrorManager for consistent error handling
+/// The one full-screen "this failed to load" state, shared by every screen
+/// that fetches from the server.
+///
+/// Shows the robot animation, a short title and a one-line explanation of
+/// what actually went wrong — offline, server unreachable, slow, access
+/// denied, app not installed, a server fault — worked out by
+/// [ErrorManager.analyzeError], with a small Retry underneath. The raw error
+/// is never shown: for an Odoo failure it is a Python traceback.
+///
+/// Fills the space it is given, centred, and scrolls when that space is too
+/// short (a small phone, landscape, large text) instead of overflowing. Give
+/// it a bounded height — a [Scaffold] body or an `Expanded`. The scroll view
+/// is always scrollable, so wrapping it in a [RefreshIndicator] works.
 class UniversalErrorWidget extends StatelessWidget {
+  /// What failed: an exception, or the string a provider kept from one.
   final Object error;
-  final VoidCallback? onRetry;
-  final VoidCallback? onContactSupport;
 
-  const UniversalErrorWidget({
-    super.key,
-    required this.error,
-    this.onRetry,
-    this.onContactSupport,
-  });
+  /// Called by the Retry button; the button is hidden when null.
+  final VoidCallback? onRetry;
+
+  const UniversalErrorWidget({super.key, required this.error, this.onRetry});
+
+  /// The robot animation, shared with the Mobo apps.
+  static const lottieAsset = 'assets/lotties/error_404.json';
+
+  static const double _maxArtSize = 190;
+  static const double _minArtSize = 110;
 
   @override
   Widget build(BuildContext context) {
-    final errorInfo = ErrorManager.analyzeError(error);
+    final info = ErrorManager.analyzeError(error);
     final theme = Theme.of(context);
+    final surfaces = context.surfaces;
 
-    return Center(
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.all(24.0),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            SizedBox(
-              width: 200,
-              height: 200,
-              child: _buildAnimation(errorInfo),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final bounded = constraints.hasBoundedHeight;
+        // Shrinks the art, not the text, when the screen is short — the
+        // explanation is the part that has to stay readable.
+        final artSize = bounded
+            ? (constraints.maxHeight * 0.4).clamp(_minArtSize, _maxArtSize)
+            : _maxArtSize;
+
+        return SingleChildScrollView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              minHeight: bounded ? constraints.maxHeight : 0,
             ),
-            const SizedBox(height: 24),
-
-            Text(
-              errorInfo.title,
-              style: theme.textTheme.headlineSmall?.copyWith(
-                fontWeight: FontWeight.bold,
-                color: theme.colorScheme.onSurface,
-              ),
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 16),
-
-            Container(
-              padding: const EdgeInsets.all(20),
-              decoration: BoxDecoration(
-                color: errorInfo.color.withOpacity(0.1),
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(
-                  color: errorInfo.color.withOpacity(0.3),
-                  width: 1,
+            child: Center(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 24,
+                  vertical: 16,
                 ),
-              ),
-              child: Text(
-                errorInfo.message,
-                style: theme.textTheme.bodyLarge?.copyWith(
-                  color: theme.colorScheme.onSurface,
-                  height: 1.5,
-                ),
-                textAlign: TextAlign.center,
-              ),
-            ),
-            const SizedBox(height: 32),
-
-            Wrap(
-              spacing: 12,
-              runSpacing: 12,
-              alignment: WrapAlignment.center,
-              children: [
-                if (onRetry != null)
-                  OutlinedButton.icon(
-                    onPressed: onRetry,
-                    icon: const Icon(Icons.refresh, size: 20),
-                    label: const Text('Retry'),
-                    style: OutlinedButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 24,
-                        vertical: 14,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    ExcludeSemantics(
+                      child: Lottie.asset(
+                        lottieAsset,
+                        width: artSize,
+                        height: artSize,
+                        fit: BoxFit.contain,
+                        repeat: true,
+                        errorBuilder: (context, error, stack) => Icon(
+                          info.icon,
+                          size: math.min(artSize, 96),
+                          color: info.color,
+                        ),
                       ),
-                      side: BorderSide(color: errorInfo.color),
                     ),
-                  ),
-                if (onContactSupport != null ||
-                    errorInfo.type == ErrorType.moduleNotInstalled)
-                  ElevatedButton.icon(
-                    onPressed: onContactSupport ?? () {},
-                    icon: const Icon(Icons.support_agent, size: 20),
-                    label: const Text('Contact Admin'),
-                    style: ElevatedButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 24,
-                        vertical: 14,
+                    const SizedBox(height: 8),
+                    Text(
+                      info.title,
+                      textAlign: TextAlign.center,
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w700,
                       ),
-                      backgroundColor: errorInfo.color,
-                      foregroundColor: Colors.white,
                     ),
-                  ),
-              ],
-            ),
-
-            if (errorInfo.type == ErrorType.moduleNotInstalled) ...[
-              const SizedBox(height: 24),
-              Text(
-                'Pull to refresh or tap Retry after the module is installed.',
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: theme.colorScheme.onSurface.withOpacity(0.6),
-                  fontStyle: FontStyle.italic,
+                    const SizedBox(height: 6),
+                    ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 300),
+                      child: Text(
+                        info.message,
+                        textAlign: TextAlign.center,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: surfaces.textSecondary,
+                          height: 1.4,
+                        ),
+                      ),
+                    ),
+                    if (onRetry != null) ...[
+                      const SizedBox(height: 16),
+                      OutlinedButton(
+                        onPressed: onRetry,
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: theme.colorScheme.primary,
+                          side: BorderSide(color: theme.colorScheme.primary),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 28,
+                            vertical: 10,
+                          ),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                        ),
+                        child: const Text('Retry'),
+                      ),
+                    ],
+                  ],
                 ),
-                textAlign: TextAlign.center,
               ),
-            ],
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildAnimation(ErrorInfo errorInfo) {
-    String? animationUrl = _getAnimationUrl(errorInfo.type);
-
-    if (animationUrl != null) {
-      return Lottie.network(
-        animationUrl,
-        fit: BoxFit.contain,
-        repeat: true,
-        errorBuilder: (context, error, stackTrace) {
-          return _buildFallbackIcon(errorInfo);
-        },
-      );
-    }
-
-    return _buildFallbackIcon(errorInfo);
-  }
-
-  Widget _buildFallbackIcon(ErrorInfo errorInfo) {
-    return TweenAnimationBuilder<double>(
-      tween: Tween(begin: 0.0, end: 1.0),
-      duration: const Duration(milliseconds: 600),
-      builder: (context, value, child) {
-        return Transform.scale(
-          scale: value,
-          child: Container(
-            width: 120,
-            height: 120,
-            decoration: BoxDecoration(
-              color: errorInfo.color.withOpacity(0.1),
-              shape: BoxShape.circle,
             ),
-            child: Icon(errorInfo.icon, size: 60, color: errorInfo.color),
           ),
         );
       },
     );
-  }
-
-  String? _getAnimationUrl(ErrorType type) {
-    return null;
   }
 }

@@ -2,11 +2,29 @@ import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../core/services/odoo_session_manager.dart';
+import '../../../core/exceptions/readable_error.dart';
 
 /// Manages the list of available companies for the current user, the active
 /// company selection, and the allowed-company context injected into all RPC
 /// calls.
 class CompanyProvider extends ChangeNotifier {
+  bool _disposed = false;
+
+  /// Notifies listeners unless this object has already been disposed.
+  ///
+  /// Async work can outlive the widget that owns this notifier; calling
+  /// [notifyListeners] after dispose throws, so notifications go through here.
+  void _safeNotify() {
+    if (_disposed) return;
+    notifyListeners();
+  }
+
+  @override
+  void dispose() {
+    _disposed = true;
+    super.dispose();
+  }
+
   List<Map<String, dynamic>> _companies = [];
   int? _selectedCompanyId;
   List<int> _selectedAllowedCompanyIds = [];
@@ -66,7 +84,7 @@ class CompanyProvider extends ChangeNotifier {
         allowedCompanyIds: _selectedAllowedCompanyIds,
       );
     }
-    notifyListeners();
+    _safeNotify();
   }
 
   /// Loads the company list from the server and restores the persisted
@@ -74,14 +92,14 @@ class CompanyProvider extends ChangeNotifier {
   Future<void> initialize() async {
     _loading = true;
     _error = null;
-    notifyListeners();
+    _safeNotify();
     try {
       final session = await OdooSessionManager.getCurrentSession();
-      if (session == null || session.userId == null) {
+      if (session == null) {
         _companies = [];
         _selectedCompanyId = null;
         _loading = false;
-        notifyListeners();
+        _safeNotify();
         return;
       }
 
@@ -113,7 +131,7 @@ class CompanyProvider extends ChangeNotifier {
         _companies = [];
         _selectedCompanyId = currentCompanyId;
         _loading = false;
-        notifyListeners();
+        _safeNotify();
         return;
       }
 
@@ -139,7 +157,12 @@ class CompanyProvider extends ChangeNotifier {
 
       final prefs = await SharedPreferences.getInstance();
       final restoredId = prefs.getInt('selected_company_id');
-      final pendingId = prefs.getInt('pending_company_id');
+      var pendingId = prefs.getInt('pending_company_id');
+      if (pendingId != null && !companyIds.contains(pendingId)) {
+        // Left by another account, or access was taken away since.
+        await prefs.remove('pending_company_id');
+        pendingId = null;
+      }
       final restoredAllowed = prefs
               .getStringList('selected_allowed_company_ids')
               ?.map((e) => int.tryParse(e) ?? -1)
@@ -196,29 +219,41 @@ class CompanyProvider extends ChangeNotifier {
 
       if (pendingId != null && companyIds.contains(pendingId)) {
         try {
-          await _applyCompanyOnServer(session.userId!, pendingId);
+          await _applyCompanyOnServer(session.userId, pendingId);
           await OdooSessionManager.refreshSession();
           await OdooSessionManager.restoreSession(companyId: pendingId);
           await prefs.remove('pending_company_id');
-        } catch (_) {}
+        } catch (_) {
+          // Offline: stays pending, and is tried again at the next load.
+        }
       } else if (desiredId != null &&
           currentCompanyId != desiredId &&
           companyIds.contains(desiredId)) {
         try {
-          await _applyCompanyOnServer(session.userId!, desiredId);
+          await _applyCompanyOnServer(session.userId, desiredId);
           await OdooSessionManager.refreshSession();
           await OdooSessionManager.restoreSession(companyId: desiredId);
-        } catch (_) {}
+        } catch (_) {
+          // The company the session is in stays the selected one.
+        }
       }
     } catch (e) {
       try {
-        if (_companies.isEmpty) _error = e.toString();
+        if (_companies.isEmpty) {
+          _error = readableOdooError(
+            e,
+            generic: "Couldn't load your companies. Please try again.",
+          );
+        }
       } catch (_) {
-        _error = e.toString();
+        _error = readableOdooError(
+          e,
+          generic: "Couldn't load your companies. Please try again.",
+        );
       }
     } finally {
       _loading = false;
-      notifyListeners();
+      _safeNotify();
     }
   }
 
@@ -226,16 +261,16 @@ class CompanyProvider extends ChangeNotifier {
   /// selection or allowed-company list.
   Future<void> refreshCompaniesList() async {
     _loading = true;
-    notifyListeners();
+    _safeNotify();
 
     try {
       final list = await OdooSessionManager.getAllowedCompaniesList();
       if (list.isNotEmpty) _companies = list;
     } catch (_) {
-      try {} catch (_) {}
+      // The list already shown stays.
     } finally {
       _loading = false;
-      notifyListeners();
+      _safeNotify();
     }
   }
 
@@ -249,9 +284,9 @@ class CompanyProvider extends ChangeNotifier {
     try {
       _switching = true;
       _error = null;
-      notifyListeners();
+      _safeNotify();
       final session = await OdooSessionManager.getCurrentSession();
-      if (session == null || session.userId == null) {
+      if (session == null) {
         final prefs = await SharedPreferences.getInstance();
         await prefs.setInt('selected_company_id', companyId);
         await prefs.setInt('pending_company_id', companyId);
@@ -266,14 +301,24 @@ class CompanyProvider extends ChangeNotifier {
             _selectedAllowedCompanyIds.map((e) => e.toString()).toList(),
           );
         }
-        notifyListeners();
+        _safeNotify();
         return false;
       }
 
       try {
-        await _applyCompanyOnServer(session.userId!, companyId);
+        await _applyCompanyOnServer(session.userId, companyId);
         await OdooSessionManager.refreshSession();
-        await OdooSessionManager.restoreSession(companyId: companyId);
+        if (!await OdooSessionManager.restoreSession(companyId: companyId)) {
+          // The server has switched; the calls made from here have to follow, or
+          // they keep reading and writing for the company just left.
+          await OdooSessionManager.updateCompanySelection(
+            companyId: companyId,
+            allowedCompanyIds: {
+              ..._selectedAllowedCompanyIds,
+              companyId,
+            }.toList(),
+          );
+        }
         appliedImmediately = true;
         final prefs = await SharedPreferences.getInstance();
         await prefs.remove('pending_company_id');
@@ -305,17 +350,20 @@ class CompanyProvider extends ChangeNotifier {
       );
 
       _selectedCompanyId = companyId;
-      notifyListeners();
+      _safeNotify();
 
       await refreshCompaniesList();
       return appliedImmediately;
     } catch (e) {
-      _error = e.toString();
-      notifyListeners();
+      _error = readableOdooError(
+        e,
+        generic: "Couldn't switch company. Please try again.",
+      );
+      _safeNotify();
       return false;
     } finally {
       _switching = false;
-      notifyListeners();
+      _safeNotify();
     }
   }
 
@@ -356,7 +404,7 @@ class CompanyProvider extends ChangeNotifier {
         allowedCompanyIds: _selectedAllowedCompanyIds,
       );
     }
-    notifyListeners();
+    _safeNotify();
   }
 
   /// Adds all available companies to the allowed-company list.

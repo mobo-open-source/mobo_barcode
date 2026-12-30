@@ -1,150 +1,63 @@
-# Third-Party Licenses
+# Third-party licenses
 
-This project (Mobo Barcode) includes components from several third-party libraries.
-Below is a complete list of all direct dependencies and their respective licenses.
+Mobo Barcode is licensed under the [Apache License 2.0](LICENSE). It uses the
+packages and the font below, each under its own license. The full license texts
+are in the packages themselves; the app also collects them at build time
+(Flutter's `LicenseRegistry`).
 
----
+Versions are the ones in `pubspec.lock`.
 
-## Apache License 2.0
+## Font
 
-The following packages are licensed under the Apache License, Version 2.0.
+| Font | License |
+| --- | --- |
+| [Manrope](https://github.com/sharanda/manrope), Copyright 2019 The Manrope Project Authors | [SIL Open Font License 1.1](assets/fonts/OFL.txt) |
 
-| Package | Version | Author |
-|---|---|---|
-| `google_fonts` | ^6.3.2 | Google Fonts Authors |
-| `lottie` | ^3.3.2 | Xav Paice |
-| `mobile_scanner` | ^6.0.4 | MobileScanner Contributors |
-| `flutter_inappwebview` | ^6.1.5 | Lorenzo Pichilli |
-| `table_calendar` | ^3.2.0 | Wojciech Nawrot |
-| `flutter_rating_bar` | ^4.0.1 | Sarbagya Dhaubanjar |
-| `universal_html` | ^2.3.0 | Gohilla Ltd |
-| `image_picker` | ^1.2.1 | Flutter Authors |
-| `local_auth` | ^2.3.0 | Flutter Authors |
-| `url_launcher` | ^6.3.2 | Flutter Authors |
-| `video_player` | ^2.10.1 | Flutter Authors |
-| `path_provider` | ^2.1.5 | Flutter Authors |
-| `shared_preferences` | ^2.5.3 | Flutter Authors |
+## Direct dependencies
 
-```text
-Licensed under the Apache License, Version 2.0 (the "License");
-you may not use this file except in compliance with the License.
-You may obtain a copy of the License at
+| Package | Version | License |
+| --- | --- | --- |
+| [audioplayers](https://pub.dev/packages/audioplayers) | 6.6.0 | MIT |
+| [cached_network_image](https://pub.dev/packages/cached_network_image) | 3.4.1 | MIT |
+| [carousel_slider](https://pub.dev/packages/carousel_slider) | 5.1.2 | MIT |
+| [connectivity_plus](https://pub.dev/packages/connectivity_plus) | 7.0.0 | BSD-3-Clause |
+| [crypto](https://pub.dev/packages/crypto) | 3.0.7 | BSD-3-Clause |
+| [cupertino_icons](https://pub.dev/packages/cupertino_icons) | 1.0.8 | MIT |
+| [device_info_plus](https://pub.dev/packages/device_info_plus) | 11.5.0 | BSD-3-Clause |
+| [dots_indicator](https://pub.dev/packages/dots_indicator) | 3.1.0 | MIT |
+| [flutter_inappwebview](https://pub.dev/packages/flutter_inappwebview) | 6.2.0-beta.3 | Apache-2.0 |
+| [flutter_rating_bar](https://pub.dev/packages/flutter_rating_bar) | 4.0.1 | MIT |
+| [flutter_secure_storage](https://pub.dev/packages/flutter_secure_storage) | 10.0.0 | BSD-3-Clause |
+| [flutter_svg](https://pub.dev/packages/flutter_svg) | 2.2.4 | MIT |
+| [google_fonts](https://pub.dev/packages/google_fonts) | 6.3.3 | BSD-3-Clause |
+| [http](https://pub.dev/packages/http) | 1.6.0 | BSD-3-Clause |
+| [hugeicons](https://pub.dev/packages/hugeicons) | 1.1.5 | MIT |
+| [image_picker](https://pub.dev/packages/image_picker) | 1.2.1 | BSD-3-Clause |
+| [in_app_review](https://pub.dev/packages/in_app_review) | 2.0.11 | MIT |
+| [intl](https://pub.dev/packages/intl) | 0.20.2 | BSD-3-Clause |
+| [loading_animation_widget](https://pub.dev/packages/loading_animation_widget) | 1.3.0 | BSD-3-Clause |
+| [local_auth](https://pub.dev/packages/local_auth) | 2.3.0 | BSD-3-Clause |
+| [lottie](https://pub.dev/packages/lottie) | 3.3.2 | MIT |
+| [mobile_scanner](https://pub.dev/packages/mobile_scanner) | 7.5.0 | BSD-3-Clause |
+| [odoo_rpc](https://pub.dev/packages/odoo_rpc) | 0.7.1 | MIT |
+| [open_file](https://pub.dev/packages/open_file) | 3.5.11 | BSD-3-Clause |
+| [package_info_plus](https://pub.dev/packages/package_info_plus) | 9.0.1 | BSD-3-Clause |
+| [path_provider](https://pub.dev/packages/path_provider) | 2.1.5 | BSD-3-Clause |
+| [permission_handler](https://pub.dev/packages/permission_handler) | 12.0.1 | MIT |
+| [provider](https://pub.dev/packages/provider) | 6.1.5+1 | MIT |
+| [shared_preferences](https://pub.dev/packages/shared_preferences) | 2.5.4 | BSD-3-Clause |
+| [shimmer](https://pub.dev/packages/shimmer) | 3.0.0 | BSD-3-Clause |
+| [upgrader](https://pub.dev/packages/upgrader) | 13.8.0 | MIT |
+| [url_launcher](https://pub.dev/packages/url_launcher) | 6.3.2 | BSD-3-Clause |
+| [video_player](https://pub.dev/packages/video_player) | 2.10.1 | BSD-3-Clause |
 
-    http://www.apache.org/licenses/LICENSE-2.0
+## Development dependencies
 
-Unless required by applicable law or agreed to in writing, software
-distributed under the License is distributed on an "AS IS" BASIS,
-WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-See the License for the specific language governing permissions and
-limitations under the License.
-```
+| Package | Version | License |
+| --- | --- | --- |
+| [flutter_launcher_icons](https://pub.dev/packages/flutter_launcher_icons) | 0.13.1 | MIT |
+| [flutter_lints](https://pub.dev/packages/flutter_lints) | 6.0.0 | BSD-3-Clause |
+| [mocktail](https://pub.dev/packages/mocktail) | 1.0.4 | MIT |
+| [shared_preferences_platform_interface](https://pub.dev/packages/shared_preferences_platform_interface) | 2.4.1 | BSD-3-Clause |
 
----
-
-## MIT License
-
-The following packages are licensed under the MIT License.
-
-| Package | Version | Author |
-|---|---|---|
-| `provider` | ^6.1.5+1 | Remi Rousselet |
-| `hugeicons` | ^1.0.0 | HugeIcons |
-| `odoo_rpc` | ^0.7.1 | Odoo RPC Contributors |
-| `loading_animation_widget` | ^1.3.0 | Watery Desert |
-| `flutter_snake_navigationbar` | ^0.6.1 | Olexandr Leonov |
-| `permission_handler` | ^12.0.1 | Baseflow |
-| `cached_network_image` | ^3.4.1 | Rene Floor |
-| `carousel_slider` | ^5.0.0 | serenader2014 |
-| `dots_indicator` | ^3.0.0 | Lilian Bichler |
-| `flutter_svg` | ^2.2.3 | dnfield |
-| `flutter_html` | ^3.0.0 | Matthew Oregan |
-| `flutter_typeahead` | ^5.2.0 | AbdulRahman AlHamali |
-| `file_picker` | ^10.3.10 | Miguel Ruivo |
-| `audioplayers` | ^6.5.1 | Blue Fire |
-| `in_app_review` | ^2.0.11 | britannio |
-| `cupertino_icons` | ^1.0.8 | Flutter Authors |
-| `mocktail` | ^1.0.0 | Felix Angelov |
-| `flutter_launcher_icons` | ^0.13.1 | Mark O'Sullivan |
-
-```text
-MIT License
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-```
-
----
-
-## BSD 3-Clause License
-
-The following packages are licensed under the BSD 3-Clause "New" or "Revised" License.
-
-| Package | Version | Author |
-|---|---|---|
-| `flutter` SDK | — | Google LLC |
-| `http` | ^1.6.0 | Dart Authors |
-| `intl` | ^0.20.2 | Dart Authors |
-| `shimmer` | ^3.0.0 | Hung HD |
-| `connectivity_plus` | ^7.0.0 | Plus Plugins |
-| `flutter_secure_storage` | ^10.0.0 | German Saprykin |
-| `open_file` | ^3.5.11 | crazecoder |
-| `timezone` | ^0.9.2 | Timezone Contributors |
-| `flutter_typeahead` | ^5.2.0 | AbdulRahman AlHamali |
-| `flutter_lints` | ^6.0.0 | Dart Authors |
-
-```text
-BSD 3-Clause License
-
-Redistribution and use in source and binary forms, with or without
-modification, are permitted provided that the following conditions are met:
-
-1. Redistributions of source code must retain the above copyright notice,
-   this list of conditions and the following disclaimer.
-
-2. Redistributions in binary form must reproduce the above copyright notice,
-   this list of conditions and the following disclaimer in the documentation
-   and/or other materials provided with the distribution.
-
-3. Neither the name of the copyright holder nor the names of its contributors
-   may be used to endorse or promote products derived from this software
-   without specific prior written permission.
-
-THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
-AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
-IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
-ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE
-LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR
-CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF
-SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS
-INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN
-CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
-ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
-POSSIBILITY OF SUCH DAMAGE.
-```
-
----
-
-## Full Dependency List
-
-For a complete and up-to-date list of all transitive dependencies, run:
-
-```bash
-flutter pub deps
-```
-
-Or inspect [pubspec.lock](pubspec.lock) for the exact resolved versions used in this build.
+For the packages these depend on, run `flutter pub deps`.

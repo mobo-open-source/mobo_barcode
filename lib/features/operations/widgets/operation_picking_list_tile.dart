@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hugeicons/hugeicons.dart';
+import 'package:mobo_barcode/core/theme/app_surfaces.dart';
 import '../models/picking_model.dart';
 
 /// A list tile that displays summary information for a single [Picking] record,
@@ -23,7 +24,8 @@ class OperationPickingListTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final surfaces = context.surfaces;
+    final stateColor = _getStateColor(picking.state, surfaces);
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(12),
@@ -31,20 +33,9 @@ class OperationPickingListTile extends StatelessWidget {
         margin: const EdgeInsets.only(bottom: 12),
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: isDark ? Colors.grey[850] : Colors.white,
+          color: surfaces.card,
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(
-            color: isDark ? Colors.grey[800]! : Colors.grey[200]!,
-          ),
-          boxShadow: [
-            if (!isDark)
-              BoxShadow(
-                color: const Color(0xFF000000).withOpacity(0.06),
-                offset: const Offset(0, 6),
-                blurRadius: 16,
-                spreadRadius: 2,
-              ),
-          ],
+          boxShadow: surfaces.sectionShadow,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -52,13 +43,17 @@ class OperationPickingListTile extends StatelessWidget {
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                if (picking.isStarred) ...[
+                  Icon(Icons.star_rounded, size: 18, color: surfaces.warning),
+                  const SizedBox(width: 4),
+                ],
                 Expanded(
                   child: Text(
                     picking.name,
                     style: TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.w600,
-                      color: isDark ? Colors.white : theme.primaryColor,
+                      color: surfaces.accent,
                       letterSpacing: -0.1,
                     ),
                   ),
@@ -69,13 +64,13 @@ class OperationPickingListTile extends StatelessWidget {
                     vertical: 4,
                   ),
                   decoration: BoxDecoration(
-                    color: _getStateColor(picking.state).withOpacity(0.1),
+                    color: stateColor.withValues(alpha: isDark ? 0.22 : 0.1),
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Text(
                     _getStateLabel(picking.state),
                     style: TextStyle(
-                      color: _getStateColor(picking.state),
+                      color: stateColor,
                       fontWeight: FontWeight.w700,
                       fontSize: 12,
                     ),
@@ -84,14 +79,41 @@ class OperationPickingListTile extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 8),
+            // A manufacturing order: what is being made and how much — the line
+            // Odoo's own barcode card shows under the order's name.
+            if (picking.productName != null) ...[
+              Row(
+                children: [
+                  Icon(
+                    Icons.inventory_2_outlined,
+                    size: 14,
+                    color: surfaces.iconMuted,
+                  ),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Text(
+                      _productLine(picking),
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w500,
+                        color: surfaces.textPrimary,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 4),
+            ],
             if (picking.fromLocationName != null &&
                 picking.toLocationName != null)
               Row(
                 children: [
-                  const Icon(
+                  Icon(
                     Icons.swap_horiz,
                     size: 14,
-                    color: Color(0xFF9E9E9E),
+                    color: surfaces.iconMuted,
                   ),
                   const SizedBox(width: 6),
                   Expanded(
@@ -99,7 +121,7 @@ class OperationPickingListTile extends StatelessWidget {
                       'Route: ${picking.fromLocationName} → ${picking.toLocationName}',
                       style: TextStyle(
                         fontSize: 12,
-                        color: isDark ? Colors.grey[400] : Colors.grey[600],
+                        color: surfaces.textSecondary,
                       ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -117,7 +139,7 @@ class OperationPickingListTile extends StatelessWidget {
                   HugeIcon(
                     icon: HugeIcons.strokeRoundedCalendar03,
                     size: 14,
-                    color: isDark ? Colors.grey[100] : const Color(0xffC5C5C5),
+                    color: surfaces.iconMuted,
                   ),
                 const SizedBox(width: 6),
                 Expanded(
@@ -125,7 +147,7 @@ class OperationPickingListTile extends StatelessWidget {
                     'Date: ${picking.scheduledDate != null ? _formatDateTime(picking.scheduledDate!) : 'N/A'}',
                     style: TextStyle(
                       fontSize: 12,
-                      color: isDark ? Colors.grey[400] : Colors.grey[600],
+                      color: surfaces.textSecondary,
                     ),
                   ),
                 ),
@@ -137,23 +159,21 @@ class OperationPickingListTile extends StatelessWidget {
     );
   }
 
-  Color _getStateColor(String state) {
+  Color _getStateColor(String state, AppSurfaces surfaces) {
     switch (state) {
-      case 'draft':
-        return Colors.grey;
       case 'waiting':
       case 'confirmed':
-        return Colors.green;
+      case 'progress':
       case 'to_close':
-        return Colors.green;
-      case 'assigned':
-        return Colors.blue;
       case 'done':
-        return Colors.green;
+        return surfaces.success;
+      case 'assigned':
+        return isDark ? Colors.blue.shade300 : Colors.blue;
       case 'cancel':
-        return Colors.red;
+        return surfaces.danger;
+      case 'draft':
       default:
-        return Colors.grey;
+        return surfaces.iconMuted;
     }
   }
 
@@ -169,6 +189,8 @@ class OperationPickingListTile extends StatelessWidget {
         return 'Ready';
       case 'done':
         return 'Done';
+      case 'progress':
+        return 'In Progress';
       case 'to_close':
         return 'To Close';
       case 'cancel':
@@ -176,6 +198,15 @@ class OperationPickingListTile extends StatelessWidget {
       default:
         return state;
     }
+  }
+
+  /// "Bike - 4 Units": the product, then the quantity ordered and its unit.
+  String _productLine(Picking picking) {
+    final qty = picking.productQty;
+    if (qty == null) return picking.productName!;
+    final shown = qty == qty.roundToDouble() ? '${qty.toInt()}' : '$qty';
+    final unit = picking.uom != null ? ' ${picking.uom}' : '';
+    return '${picking.productName} - $shown$unit';
   }
 
   String _formatDateTime(DateTime dt) {

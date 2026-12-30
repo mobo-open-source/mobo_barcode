@@ -1,4 +1,39 @@
 import 'package:flutter/material.dart';
+import 'package:hugeicons/hugeicons.dart';
+
+/// The "1-15/15" counter pill: 36px tall, fully rounded, bordered, no shadow.
+/// Shared by [PaginationControls] and any view that shows a count without
+/// paging, so the two never drift apart.
+class PaginationCounterPill extends StatelessWidget {
+  final String text;
+
+  const PaginationCounterPill({super.key, required this.text});
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    return Container(
+      height: 36,
+      padding: const EdgeInsets.symmetric(horizontal: 12),
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: isDark ? Colors.grey[800] : Colors.grey[100],
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(
+          color: isDark ? Colors.grey[700]! : Colors.grey[300]!,
+        ),
+      ),
+      child: Text(
+        text,
+        style: TextStyle(
+          color: isDark ? Colors.white70 : Colors.black87,
+          fontSize: 13,
+          fontWeight: FontWeight.w600,
+        ),
+      ),
+    );
+  }
+}
 
 /// Reusable pagination controls widget with prev/next buttons and page info
 class PaginationControls extends StatelessWidget {
@@ -23,72 +58,53 @@ class PaginationControls extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final Color disabled = isDark ? Colors.white.withOpacity(0.28) : Colors.black.withOpacity(0.28);
-    final Color iconActive = theme.primaryColor;
-    final Color iconInactive = disabled;
+    // Black arrows vanish on the dark background, so they flip with the theme.
+    final Color iconActive = isDark ? Colors.white : Colors.black;
+    // An arrow with nowhere to go dims to grey[400] / grey[600].
+    final Color iconInactive = isDark ? Colors.grey[600]! : Colors.grey[400]!;
+
+    // Arrows only appear when there is more than one page; once they do, an
+    // unusable one stays on screen, dimmed.
+    final showArrows = canGoToPreviousPage || canGoToNextPage;
+
+    // A 32x36 tap target with a circular ripple. With no `onTap` the InkWell
+    // neither ripples nor reports itself as a button.
+    Widget arrow(List<List<dynamic>> icon, bool enabled, VoidCallback onTap) {
+      return InkWell(
+        onTap: enabled ? onTap : null,
+        customBorder: const CircleBorder(),
+        child: SizedBox(
+          width: 32,
+          height: 36,
+          child: Center(
+            child: HugeIcon(
+              icon: icon,
+              size: 20,
+              color: enabled ? iconActive : iconInactive,
+            ),
+          ),
+        ),
+      );
+    }
 
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
-          decoration: BoxDecoration(
-            color: isDark ? const Color(0xFF2B2B2B) : const Color(0xFFF3F4F6),
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(
-              color: isDark
-                  ? Colors.white.withOpacity(0.10)
-                  : Colors.black.withOpacity(0.05),
-            ),
-            boxShadow: [
-              BoxShadow(
-                color: isDark
-                    ? Colors.black.withOpacity(0.25)
-                    : Colors.black.withOpacity(0.06),
-                blurRadius: 10,
-                offset: const Offset(0, 4),
-              ),
-            ],
-          ),
-          child: Text(
-            paginationText,
-            style: TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.w600,
-              color: isDark ? Colors.white.withOpacity(0.9) : const Color(0xFF4B5563),
-            ),
-          ),
-        ),
+        PaginationCounterPill(text: paginationText),
 
-        const SizedBox(width: 12),
-
-        InkWell(
-          onTap: canGoToPreviousPage ? onPreviousPage : null,
-          customBorder: const CircleBorder(),
-          child: Padding(
-            padding: const EdgeInsets.all(4),
-            child: Icon(
-              Icons.chevron_left,
-              size: 20,
-              color: canGoToPreviousPage ? iconActive : iconInactive,
-            ),
+        if (showArrows) ...[
+          const SizedBox(width: 4),
+          arrow(
+            HugeIcons.strokeRoundedArrowLeft01,
+            canGoToPreviousPage,
+            onPreviousPage,
           ),
-        ),
-
-        const SizedBox(width: 6),
-
-        InkWell(
-          onTap: canGoToNextPage ? onNextPage : null,
-          customBorder: const CircleBorder(),
-          child: Padding(
-            padding: const EdgeInsets.all(4),
-            child: Icon(
-              Icons.chevron_right,
-              size: 20,
-              color: canGoToNextPage ? iconActive : iconInactive,
-            ),
+          arrow(
+            HugeIcons.strokeRoundedArrowRight01,
+            canGoToNextPage,
+            onNextPage,
           ),
-        ),
+        ],
       ],
     );
   }
